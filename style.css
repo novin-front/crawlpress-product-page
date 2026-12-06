@@ -496,3 +496,10 @@ label.ai-field { cursor: pointer; }
   .perform .third { animation-delay:4.082s }
   @keyframes line-write { from { stroke-dashoffset:1; opacity:0 } 4% { opacity:1 } }
 }
+
+.audience .role-art { position:relative; display:flex; align-items:center; justify-content:space-between; padding:10px 6%; margin-bottom:18px; border-radius:17px 17px 5px 17px; color:#173b75; background:radial-gradient(circle at 23% 46%,white 0 23%,transparent 24%),linear-gradient(125deg,var(--tint,#a9daff),#f1f7ff) }
+.audience article:nth-child(2) { --tint:#c6bdff }
+.audience article:nth-child(3) { --tint:#9ce6ec }
+.role-art b { font-size:clamp(.95rem,1.5vw,1.25rem); font-weight:900 }
+.audience .role-art img { margin:0; width:min(44%,112px); height:auto }
+.audience .role-art img:last-child { position:absolute; bottom:6%; left:3%; width:min(17%,48px); background:white; border-radius:30%; box-shadow:0 4px 12px #173b7526 }
