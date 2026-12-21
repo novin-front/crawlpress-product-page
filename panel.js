@@ -1,7 +1,7 @@
 (() => {
   const root = document.querySelector('#workshop');
   const dialog = root.querySelector('dialog');
-  const scenes = [...root.querySelectorAll('.scene')];
+  const scenes = [...root.querySelectorAll('#one-product, .scene')];
   const tool = dialog.querySelector('select');
   const mount = dialog.querySelector('#mount');
   const forms = {};
@@ -19,7 +19,8 @@
     input.type = type;
     input.name = name;
     input.value = value;
-    label.append(text, input);
+    if (type === 'checkbox' || type === 'radio') label.append(input, text);
+    else label.append(text, input);
     parent.append(label);
     return input;
   }
@@ -27,6 +28,7 @@
   function show(scene) {
     if (active) active.querySelector('.station').prepend(mount.firstElementChild);
     active = scene;
+    dialog.classList.toggle('guided', scene.id === 'one-product');
     mount.append(forms[scene.id]);
     tool.value = scene.id;
     const heading = dialog.querySelector('h3');
@@ -65,6 +67,12 @@
       btn.type = 'button';
       btn.value = scene.id;
       btn.textContent = target.tagName === 'NAV' ? label : 'تمرین در پنل آزمایشی ↗';
+      if (target.tagName === 'NAV') {
+        const icon = document.createElement('img');
+        icon.src = scene.querySelector('.scene-copy img')?.src || 'assets/icons/catalog-3d.webp';
+        icon.alt = '';
+        btn.prepend(icon);
+      }
       btn.onclick = () => show(scene);
       target.append(btn);
     }
@@ -77,6 +85,108 @@
     forms.reports.querySelector('.log').textContent = events.join('\n');
   }
   record('آخرین فعالیت‌های تو در این قسمت ثبت می‌شوند.');
+  const journey = forms['one-product'];
+  const f = journey.elements;
+  const preview = journey.querySelector('.live-item');
+  const previous = journey.querySelector('.previous');
+  const advance = journey.querySelector('[type=submit]');
+  const choices = [[f.useName,f.newName,f.productName],[f.useText,f.newText,f.description],[f.useSeo,f.newSeo,f.seoTitle]];
+  let step = 0;
+  let sourceURL = '';
+  let reviewed = '';
+  function refreshProduct() {
+    const [title,description,seo] = choices.map(([check,proposal,original]) => {
+      proposal.required = check.checked;
+      proposal.disabled = !check.checked;
+      return (step >= 2 && check.checked ? proposal : original).value.trim();
+    });
+    preview.querySelector('small').textContent = ['','پیش‌نمایش زنده','نتیجهٔ انتخاب‌ها','پیش‌نویس آزمایشی ووکامرس ساخته شد'][step];
+    preview.querySelector('b').textContent = title;
+    preview.querySelector('span').textContent = f.amount.value ? money(+f.amount.value) : 'قیمت وارد نشده';
+    preview.querySelector('.item-text').textContent = description;
+    preview.querySelector('.item-seo').textContent = 'عنوان سئو · '+(seo || 'تعیین نشده');
+    preview.querySelector('bdi').textContent = sourceURL;
+  }
+  function stage(index) {
+    step = index;
+    [...journey.querySelectorAll('fieldset')].forEach((group,i) => {
+      group.hidden = group.disabled = i !== index;
+    });
+    journey.querySelectorAll('li').forEach((item,i) => {
+      item.setAttribute('aria-current',i === index ? 'step' : 'false');
+      item.classList.toggle('done',i < index);
+    });
+    previous.hidden = !index || index === 3;
+    preview.hidden = !index;
+    advance.textContent = ['پیش‌نمایش محصول','بازنویسی با هوش مصنوعی','تأیید و ساخت پیش‌نویس','شروع محصول جدید'][index];
+    refreshProduct();
+    dialog.scrollTop = 0;
+    (journey.querySelector('fieldset:not([hidden]) input') || advance).focus({preventScroll:true});
+  }
+  journey.oninput = ({target}) => {
+    target.setCustomValidity('');
+    refreshProduct();
+  };
+  previous.onclick = () => stage(step-1);
+  journey.onsubmit = () => {
+    if (step === 0) {
+      const url = new URL(f.address.value);
+      if (!['http:','https:'].includes(url.protocol) || url.username || url.password) {
+        f.address.setCustomValidity('نشانی عمومی با http یا https وارد کن.');
+        return f.address.reportValidity();
+      }
+      if (sourceURL !== f.address.value) {
+        sourceURL = f.address.value;
+        reviewed = '';
+        const sample = url.hostname === 'shop.example' && url.pathname === '/watch-w20';
+        let slug = url.pathname.split('/').filter(Boolean).pop() || '';
+        try { slug = decodeURIComponent(slug); } catch { slug = ''; }
+        f.productName.value = sample ? 'ساعت W20' : slug.replace(/[-_]+/g,' ').slice(0,110);
+        f.amount.value = sample ? '920000' : '';
+        f.description.value = sample ? 'بند چرمی، صفحهٔ گرد، رنگ مشکی' : '';
+        f.seoTitle.value = '';
+        preview.querySelector('img').src = sample ? 'assets/watch-sample.webp' : 'assets/icons/catalog-3d.webp';
+      }
+    } else if (step === 1) {
+      const title = f.productName.value.trim();
+      const facts = f.description.value.trim();
+      if (!title || !facts) {
+        const missing = title ? f.description : f.productName;
+        missing.setCustomValidity('متن را وارد کن.');
+        return missing.reportValidity();
+      }
+      const signature = JSON.stringify([title,facts,f.seoTitle.value]);
+      if (signature !== reviewed) {
+        reviewed = signature;
+        const points = facts.split(/[،,؛\n]/).map(v=>v.trim()).filter(Boolean);
+        f.newName.value = (title+' | '+(points[0] || 'مشخصات محصول')).slice(0,160);
+        f.newText.value = title+'؛ '+(points.length > 1 ? points.slice(0,-1).join('، ')+' و '+points.at(-1) : facts);
+        f.newSeo.value = 'مشخصات و جزئیات '+title;
+        choices.forEach(([check,proposal],i)=>{check.checked = i !== 2;proposal.setCustomValidity('');});
+      }
+    } else if (step === 2) {
+      for (const [check,proposal] of choices) {
+        if (check.checked && !proposal.value.trim()) {
+          proposal.setCustomValidity('پیشنهاد را کامل کن یا تیک آن را بردار.');
+          return proposal.reportValidity();
+        }
+      }
+      record('پیش‌نویس · '+preview.querySelector('b').textContent);
+    } else {
+      journey.reset();
+      sourceURL = reviewed = '';
+      return stage(0);
+    }
+    stage(step+1);
+  };
+  stage(0);
+
+  function openDashboard() {
+    if (location.hash === '#sandbox' && !dialog.open) show(scenes[0]);
+  }
+  window.addEventListener('hashchange', openDashboard);
+  openDashboard();
+
   const source = forms['source-test'];
   source.onsubmit = () => {
     const page = source.elements.url.selectedIndex;

@@ -651,13 +651,51 @@
         <div class="lab-intro">
           <div><p class="eyebrow">پنل آزمایشی فچینو · ۱.۷.۱</p>
             <h2>این بار خودت <em>مدیر فروشگاهی</em></h2>
-            <p>یک منبع را تست کن، برای محصول قیمت بگذار و نتیجه را در گزارش ببین. همه‌چیز با دادهٔ نمونه در همین صفحه اجرا می‌شود. با بارگذاری دوباره، تغییرات پاک می‌شوند.</p>
+            <p>لینک محصول را بده، مشخصات را اصلاح کن و از بین پیشنهادهای بازنویسی انتخاب کن. پیش‌نویس همان محصول را در پایان ببین. همه‌چیز با دادهٔ نمونه در همین صفحه اجرا می‌شود. با بارگذاری دوباره، تغییرات پاک می‌شوند.</p>
             <button type="button" class="button blue launch" hidden>ورود به پنل آزمایشی ←</button>
           </div>
           <a class="capture" href="assets/dashboard.webp" target="_blank" rel="noopener"><img src="assets/dashboard.webp" loading="lazy" alt="پیشخوان فچینو"><span>پیشخوان واقعی · بزرگ‌نمایی ↗</span></a>
         </div>
+        <div id="one-product" hidden>
+          <div class="scene-copy"><strong>پیشخوان</strong><h3>یک محصول را از لینک تا پیش‌نویس ببر</h3><p>تمرین محلی با دادهٔ نمونه است. لینک به هیچ سایتی ارسال نمی‌شود و بازنویسی شبیه‌سازی شده است.</p></div>
+          <div class="station">
+            <form id="journey" aria-label="ورود یک محصول" hidden>
+              <ol class="milestones"><li>لینک محصول</li><li>بازبینی</li><li>بازنویسی</li><li>پیش‌نویس</li></ol>
+              <fieldset>
+                <legend>آزمایش یک لینک محصول</legend>
+                <label>نشانی صفحهٔ محصول<input type="url" name="address" dir="ltr" required maxlength="500" value="https://shop.example/watch-w20"></label>
+                <small>با ساعت W20 شروع کن یا لینک خودت را وارد کن. برای لینک دلخواه، عنوان اولیه از نشانی ساخته می‌شود و مشخصات را خودت می‌نویسی.</small>
+              </fieldset>
+              <fieldset hidden disabled>
+                <legend>اطلاعات محصول را بررسی کن</legend>
+                <label>عنوان محصول<input name="productName" required maxlength="110"></label>
+                <label>قیمت به تومان<input type="number" min="1" max="99999999999" required name="amount"></label>
+                <label>توضیح کوتاه<textarea rows="2" name="description" maxlength="400" required></textarea></label>
+                <label>عنوان سئو<input name="seoTitle" maxlength="150"></label>
+              </fieldset>
+              <fieldset hidden disabled>
+                <legend>پیشنهادهای هوش مصنوعی</legend>
+                <small>فقط موارد تیک‌خورده در پیش‌نویس استفاده می‌شوند. متن پیشنهادی را هم می‌توانی ویرایش کنی.</small>
+                <label><input type="checkbox" name="useName" checked> عنوان محصول</label>
+                <input aria-label="عنوان پیشنهادی" name="newName" maxlength="160">
+                <label><input type="checkbox" name="useText" checked> توضیح کوتاه</label>
+                <textarea aria-label="توضیح پیشنهادی" name="newText" rows="2" maxlength="600"></textarea>
+                <label><input type="checkbox" name="useSeo"> عنوان سئو</label>
+                <input aria-label="عنوان سئوی پیشنهادی" name="newSeo" maxlength="200">
+              </fieldset>
+              <div class="live-item" hidden>
+                <img width="92" height="92" alt="" src="assets/watch-sample.webp">
+                <div><small role="status"></small><b></b><span></span><div class="item-text"></div><div class="item-seo"></div><bdi dir="ltr"></bdi></div>
+              </div>
+              <div class="journey-actions">
+                <button type="submit">پیش‌نمایش محصول</button>
+                <button type="button" class="previous" hidden>مرحلهٔ قبل</button>
+              </div>
+            </form>
+          </div>
+        </div>
         <dialog id="sandbox" aria-labelledby="panel-title">
-          <header><img src="assets/logo.svg" width="38" alt=""><b id="panel-title">فچینو · محیط تمرین</b><button type="button" class="exit">بازگشت به صفحه ×</button></header>
+          <header><img src="assets/logo.svg" width="38" alt=""><b id="panel-title">فچینو · پیشخوان آزمایشی</b><button type="button" class="exit">بازگشت به صفحه ×</button></header>
           <div class="console"><nav aria-label="منوی پنل"></nav>
             <div class="workspace"><label>انتخاب ابزار<select id="tool"></select></label><h3 tabindex="-1"></h3><p></p><div id="mount"></div><button type="button" class="next-tool">ابزار بعدی ←</button>
               <div class="more-tools"><a href="#ai-lab">پیشنهاد متن و سئو ↗</a><a href="#demo">ساخت پیش‌نویس ↗</a></div></div>
@@ -1224,7 +1262,8 @@
       <section id="faq" class="wrap faq">
         <div>
           <p class="eyebrow">پیش از شروع</p>
-          <h2>سؤال‌های خوب،<br /><em>پاسخ‌های روشن.</em></h2>
+          <h2>پرسش‌های رایج<br /><em>دربارهٔ فچینو</em></h2>
+          <div class="faq-art" aria-hidden="true"><img src="assets/scribe.webp" alt="" loading="lazy"><b>؟</b><img src="assets/icons/benefit-approval.svg" alt="" loading="lazy"></div>
         </div>
         <div>
           <details>
