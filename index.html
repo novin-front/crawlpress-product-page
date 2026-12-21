@@ -31,6 +31,8 @@
       crossorigin
     />
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="panel.css" />
+    <script defer src="panel.js"></script>
     <script src="app.js" defer></script>
     <link rel="preload" as="image" href="assets/scribe.webp" media="(min-width: 761px)" fetchpriority="high">
   </head>
@@ -45,8 +47,8 @@
           ></a
         >
         <nav aria-label="ناوبری اصلی">
-          <a href="#demo">دمو</a><a href="#ai">هوش مصنوعی</a
-          ><a href="#workshop">امکانات</a><a href="#why">مقایسه</a
+          <a href="#workshop" data-launch>پنل آزمایشی</a><a href="#ai">هوش مصنوعی</a
+          ><a href="#features">امکانات</a><a href="#why">مقایسه</a
           ><a href="#screens">داخل افزونه</a><a href="#faq">پرسش‌ها</a>
         </nav>
         <a class="button blue" href="https://www.zhaket.com/" target="_blank" rel="noopener" aria-label="خرید از ژاکت، فعلاً صفحهٔ اصلی ژاکت در پنجرهٔ جدید">خرید از ژاکت ↗</a>
@@ -66,13 +68,13 @@
               لینک محصول یا مقاله را از یک منبع مجاز و سازگار به فچینو بده. متن و عکس‌ها را ببین، اگر خواستی از هوش مصنوعی کمک بگیر و پیش‌نویس را در وردپرس بساز. برای محصولات ووکامرس هم می‌توانی بررسی قیمت و موجودی را زمان‌بندی کنی.
             </p>
             <div class="actions">
-              <a class="button blue" href="#demo"
-                >دموی ورود اطلاعات <span aria-hidden="true">↙</span></a
+              <a class="button blue" href="#workshop" data-launch
+                >پنل آزمایشی فچینو <span aria-hidden="true">↙</span></a
               ><a class="button ai-entry" href="#ai"
                 >دموی هوش مصنوعی <span aria-hidden="true">←</span></a
               >
             </div>
-            <div class="tour-jumps"><a href="#workshop">۱۵ نمونهٔ تعاملی ↓</a><a href="#screens">تصاویر پیشخوان ↓</a></div>
+            <div class="tour-jumps"><a href="#workshop">راهنمای امکانات ↓</a><a href="#screens">تصاویر پیشخوان ↓</a></div>
           </div>
           <a class="scribe" href="#ai-lab">
             <span class="portrait">
@@ -401,9 +403,7 @@
                 Anthropic، Gemini، DeepSeek، AvalAI، GapGPT و سرویس سازگار با
                 API اوپن‌ای‌آی هستند. دسترسی مدل را از روی همان هاست آزمایش کن.
               </p>
-              <a class="text-link" href="assets/ai.webp"
-                >نمای تنظیمات هوش مصنوعی ←</a
-              >
+              <a class="capture evidence" href="assets/ai.webp" target="_blank" rel="noopener"><img src="assets/ai.webp" alt="تنظیمات اتصال هوش مصنوعی" loading="lazy"><span>تنظیمات هوش مصنوعی ↗</span></a>
             </div>
           </section>
 
@@ -411,7 +411,7 @@
       </section>
 
       <div class="wrap draft-show">
-        <div><p class="eyebrow">دموی ساخت پیش‌نویس</p><h2>از یک لینک شروع کن.</h2><p>محصول یا مقاله را انتخاب کن و مراحل بازبینی و ساخت پیش‌نویس را ببین.</p></div>
+        <div><p class="eyebrow">دموی ساخت پیش‌نویس</p><h2>از یک لینک شروع کن.</h2><p>محصول یا مقاله را انتخاب کن و مراحل بازبینی و ساخت پیش‌نویس را ببین.</p><a class="capture evidence" href="assets/product-detail.webp" target="_blank" rel="noopener"><img src="assets/product-detail.webp" alt="فرم واقعی بازبینی محصول" loading="lazy"><span>فرم بازبینی محصول ↗</span></a></div>
           <div class="hero-stage">
             <div class="stage-orbit" aria-hidden="true"></div>
             <div class="stage-chip source-chip" aria-hidden="true">
@@ -647,137 +647,233 @@
         </details>
       </section>
 
-      <section class="wrap workshop" id="workshop">
-        <p class="eyebrow">فچینو در عمل · نسخهٔ ۱.۷.۱</p>
-        <h2>کدام کار را <em>می‌خواهی امتحان کنی؟</em></h2>
-        <p>یک بخش را انتخاب کن و گزینه‌هایش را تغییر بده. مثال‌ها ساختگی‌اند و روی سایتت اثری ندارند.</p>
+      <section id="workshop" class="wrap">
+        <div class="lab-intro">
+          <div><p class="eyebrow">پنل آزمایشی فچینو · ۱.۷.۱</p>
+            <h2>این بار خودت <em>مدیر فروشگاهی</em></h2>
+            <p>یک منبع را تست کن، برای محصول قیمت بگذار و نتیجه را در گزارش ببین. همه‌چیز با دادهٔ نمونه در همین صفحه اجرا می‌شود. با بارگذاری دوباره، تغییرات پاک می‌شوند.</p>
+            <button type="button" class="button blue launch" hidden>ورود به پنل آزمایشی ←</button>
+          </div>
+          <a class="capture" href="assets/dashboard.webp" target="_blank" rel="noopener"><img src="assets/dashboard.webp" loading="lazy" alt="پیشخوان فچینو"><span>پیشخوان واقعی · بزرگ‌نمایی ↗</span></a>
+        </div>
+        <dialog id="sandbox" aria-labelledby="panel-title">
+          <header><img src="assets/logo.svg" width="38" alt=""><b id="panel-title">فچینو · محیط تمرین</b><button type="button" class="exit">بازگشت به صفحه ×</button></header>
+          <div class="console"><nav aria-label="منوی پنل"></nav>
+            <div class="workspace"><label>انتخاب ابزار<select id="tool"></select></label><h3 tabindex="-1"></h3><p></p><div id="mount"></div><button type="button" class="next-tool">ابزار بعدی ←</button>
+              <div class="more-tools"><a href="#ai-lab">پیشنهاد متن و سئو ↗</a><a href="#demo">ساخت پیش‌نویس ↗</a></div></div>
+          </div>
+        </dialog>
         <nav aria-label="نمونه‌های تعاملی"><a href="#source-test">آزمایش منبع</a> <a href="#templates">قالب ویژگی‌های دسته</a> <a href="#mapping">نگاشت گروهی</a> <a href="#duplicates">بررسی گروهی</a> <a href="#links">اتصال محصولات قبلی</a> <a href="#pricing">محاسبهٔ قیمت</a> <a href="#variants">محصول متغیر</a> <a href="#history">تاریخچهٔ قیمت</a> <a href="#runs">کنترل اجرا</a> <a href="#reports">گزارش هر اجرا</a> <a href="#files">ورود فایل</a> <a href="#repair">اصلاح متن</a> <a href="#translation">ترجمه و بازنویسی</a> <a href="#photos">مدیریت تصویر</a> <a href="#roles">دسترسی تیم</a> <a href="#ai-lab">پیشنهاد سئو و متن</a> <a href="#demo">ساخت پیش‌نویس</a></nav>
-        <div class="tasks">
-        <section class="task" id="source-test">
-          <div><img loading="lazy" src="assets/icons/catalog-3d.webp" width="62" height="62" alt=""><strong>آزمایش منبع</strong></div>
+        <section class="scene" id="source-test">
+          <div class="scene-copy"><div><img loading="lazy" src="assets/icons/catalog-3d.webp" width="62" height="62" alt=""><strong>آزمایش منبع</strong></div>
           <h3>پیش از ورود گروهی، یک صفحه را امتحان کن</h3>
           <p>در پیش‌نمایش، عکس و مشخصات ناقص را پیدا کن. روش‌های خواندن قیمت را مقایسه کن و اگر لازم بود، محل قیمت را در صفحه مشخص کن.</p>
-          <div class="choices" role="group" aria-label="آزمایش منبع" hidden><button type="button" aria-pressed="true" data-example="عکس، مدل و قیمت پیدا شد. حالا دسته را بررسی کن.">صفحهٔ کامل</button><button type="button" aria-pressed="false" data-example="دو قیمت پیدا شد. محل قیمت اصلی را در تنظیمات منبع مشخص کن.">قیمت نامشخص</button></div>
-          <output>عکس، مدل و قیمت پیدا شد. حالا دسته را بررسی کن.</output>
-          <a href="assets/sources.webp" target="_blank" rel="noopener">دیدن تصویر پنل ↗</a>
+            <p>اول یک لینک عمومی مجاز را تست کن. اگر قیمت پیدا نشد، روش خواندن را تغییر بده و دوباره آزمایش کن.</p>
+          </div>
+          <a class="capture" href="assets/sources.webp" target="_blank" rel="noopener">
+            <img src="assets/sources.webp" alt="پنل فچینو برای آزمایش منبع" loading="lazy" decoding="async">
+            <span>تصویر واقعی پنل · بزرگ‌نمایی ↗</span>
+          </a>
+          <div class="station">
+            <form aria-label="آزمایش منبع" hidden><label>نشانی نمونه<select name="url" dir="ltr"><option>shop.example/watch</option><option>shop.example/phone</option><option>shop.example/empty</option></select></label><label>روش خواندن قیمت<select name="method"><option>خودکار</option><option>قیمت داخل صفحه</option></select></label><button>آزمایش منبع</button><progress max="3" value="0" aria-label="فیلدهای خوانده‌شده"></progress><output aria-live="polite"></output></form>
+          </div>
         </section>
-        <section class="task" id="templates">
-          <div><img loading="lazy" src="assets/icons/document.svg" width="62" height="62" alt=""><strong>قالب ویژگی‌های دسته</strong></div>
+        <section class="scene" id="templates">
+          <div class="scene-copy"><div><img loading="lazy" src="assets/icons/document.svg" width="62" height="62" alt=""><strong>قالب ویژگی‌های دسته</strong></div>
           <h3>برای هر دسته، فهرست مشخصات خودش را بساز</h3>
           <p>یک بار نام ویژگی‌ها را در تنظیمات بنویس. هنگام بازبینی، ردیف‌های خالی قالب را اضافه کن و مقدار هرکدام را از روی اطلاعات معتبر وارد کن.</p>
-          <div class="choices" role="group" aria-label="قالب ویژگی‌های دسته" hidden><button type="button" aria-pressed="true" data-example="رنگ، حافظه و اندازهٔ نمایشگر آمادهٔ تکمیل‌اند.">گوشی</button><button type="button" aria-pressed="false" data-example="ظرفیت، ارتفاع و عرض آمادهٔ تکمیل‌اند.">یخچال</button></div>
-          <output>رنگ، حافظه و اندازهٔ نمایشگر آمادهٔ تکمیل‌اند.</output>
-          <a href="assets/settings.webp" target="_blank" rel="noopener">دیدن تصویر پنل ↗</a>
+            <p>اسم دسته باید همان نامی باشد که در بازبینی می‌بینی. هر سطر را می‌توانی به تنظیمات خودت کپی کنی.</p>
+          </div>
+          <a class="capture" href="assets/settings.webp" target="_blank" rel="noopener">
+            <img src="assets/settings.webp" alt="پنل فچینو برای قالب ویژگی‌های دسته" loading="lazy" decoding="async">
+            <span>تصویر واقعی پنل · بزرگ‌نمایی ↗</span>
+          </a>
+          <div class="station">
+            <form aria-label="قالب ویژگی‌های دسته" hidden><label>قالب نمونه<select name="preset"><option>گوشی</option><option>ساعت</option><option>یخچال</option><option>لپ‌تاپ</option></select></label><label>دسته و نام ویژگی‌ها<textarea name="pattern" rows="2">گوشی | رنگ، حافظه، اندازه نمایشگر</textarea></label><button>افزودن ردیف‌های خالی</button><div class="fields"></div><small>این نمونه‌ها برای تمرین‌اند. در تنظیمات افزونه تا ۵۰ دسته و برای هر دسته تا ۳۰ ویژگی تعریف کن.</small><output aria-live="polite"></output></form>
+          </div>
         </section>
-        <section class="task" id="mapping">
-          <div><img loading="lazy" src="assets/icons/review-3d.webp" width="62" height="62" alt=""><strong>نگاشت گروهی</strong></div>
+        <section class="scene" id="mapping">
+          <div class="scene-copy"><div><img loading="lazy" src="assets/icons/review-3d.webp" width="62" height="62" alt=""><strong>نگاشت گروهی</strong></div>
           <h3>اسم‌های متفاوت را به یک ویژگی وصل کن</h3>
           <p>برای دسته‌ها و ویژگی‌های منبع، معادل فروشگاهت را انتخاب کن. جفت‌های تأییدشده در ورودهای بعدی استفاده می‌شوند.</p>
-          <div class="choices" role="group" aria-label="نگاشت گروهی" hidden><button type="button" aria-pressed="true" data-example="رنگ بدنه و رنگ محصول دو عنوان متفاوت دارند.">نام‌های منبع</button><button type="button" aria-pressed="false" data-example="هر دو عنوان در ورود بعدی به ویژگی «رنگ» وصل می‌شوند.">تأیید نگاشت</button></div>
-          <output>رنگ بدنه و رنگ محصول دو عنوان متفاوت دارند.</output>
-          <a href="assets/mappings.webp" target="_blank" rel="noopener">دیدن تصویر پنل ↗</a>
+            <p>دو نام مشابه را به «رنگ» وصل کن تا برای هر نام، فیلتر جداگانه نسازی.</p>
+          </div>
+          <a class="capture" href="assets/mappings.webp" target="_blank" rel="noopener">
+            <img src="assets/mappings.webp" alt="پنل فچینو برای نگاشت گروهی" loading="lazy" decoding="async">
+            <span>تصویر واقعی پنل · بزرگ‌نمایی ↗</span>
+          </a>
+          <div class="station">
+            <form aria-label="نگاشت گروهی" hidden><label>رنگ بدنه ← <select name="body"><option>انتخاب کن</option><option>رنگ</option><option>جنس</option></select></label><label>رنگ محصول ← <select name="color"><option>انتخاب کن</option><option>رنگ</option><option>جنس</option></select></label><button>تأیید نگاشت‌ها</button><output aria-live="polite"></output></form>
+          </div>
         </section>
-        <section class="task" id="duplicates">
-          <div><img loading="lazy" src="assets/icons/shield.svg" width="62" height="62" alt=""><strong>بررسی گروهی</strong></div>
+        <section class="scene" id="duplicates">
+          <div class="scene-copy"><div><img loading="lazy" src="assets/icons/shield.svg" width="62" height="62" alt=""><strong>بررسی گروهی</strong></div>
           <h3>قبل از ساخت پیش‌نویس، تکراری‌ها را ببین</h3>
           <p>صف را بر اساس منبع، نقص اطلاعات یا شباهت کالاها فیلتر کن. موارد آماده را گروهی وارد کن. ادغام به تأیید تو نیاز دارد.</p>
-          <div class="choices" role="group" aria-label="بررسی گروهی" hidden><button type="button" aria-pressed="true" data-example="دو تلویزیون با نام مشابه و اندازه‌های ۵۵ و ۶۵ اینچ در صف‌اند.">همهٔ موارد</button><button type="button" aria-pressed="false" data-example="اندازه‌ها فرق دارند. هر دو کالا را جدا نگه دار.">بررسی تفاوت</button></div>
-          <output>دو تلویزیون با نام مشابه و اندازه‌های ۵۵ و ۶۵ اینچ در صف‌اند.</output>
-          <a href="assets/products.webp" target="_blank" rel="noopener">دیدن تصویر پنل ↗</a>
+            <p>در نمونه، مورد ناقص را کنار بگذار. دو اندازهٔ متفاوت را می‌توانی جداگانه وارد کنی.</p>
+          </div>
+          <a class="capture" href="assets/products.webp" target="_blank" rel="noopener">
+            <img src="assets/products.webp" alt="پنل فچینو برای بررسی گروهی" loading="lazy" decoding="async">
+            <span>تصویر واقعی پنل · بزرگ‌نمایی ↗</span>
+          </a>
+          <div class="station">
+            <form aria-label="بررسی گروهی" hidden><label>نمایش<select name="filter"><option>همهٔ محصولات</option><option>تکرار احتمالی</option><option>اطلاعات ناقص</option></select></label><div class="queue"></div><button>تأیید و ساخت پیش‌نویس نمونه</button><output aria-live="polite"></output></form>
+          </div>
         </section>
-        <section class="task" id="links">
-          <div><img loading="lazy" src="assets/icons/database.svg" width="62" height="62" alt=""><strong>اتصال محصولات قبلی</strong></div>
+        <section class="scene" id="links">
+          <div class="scene-copy"><div><img loading="lazy" src="assets/icons/database.svg" width="62" height="62" alt=""><strong>اتصال محصولات قبلی</strong></div>
           <h3>قیمت کالاهایی را که قبلاً وارد کرده‌ای هم دنبال کن</h3>
           <p>با کد کالا یا برند و مدل، صفحهٔ متناظر را در منبع پیدا کن. نتیجه را ببین و اتصال‌های درست را گروهی تأیید کن.</p>
-          <div class="choices" role="group" aria-label="اتصال محصولات قبلی" hidden><button type="button" aria-pressed="true" data-example="دو صفحه برای مدل A12 پیدا شد. ظرفیت‌ها را مقایسه کن.">جست‌وجوی مدل</button><button type="button" aria-pressed="false" data-example="فقط صفحهٔ ۱۲۸ گیگ برای اتصال آماده است. مدل ۶۴ گیگ کنار گذاشته شد.">انتخاب ۱۲۸ گیگ</button></div>
-          <output>دو صفحه برای مدل A12 پیدا شد. ظرفیت‌ها را مقایسه کن.</output>
-          <a href="assets/price-desk.webp" target="_blank" rel="noopener">دیدن تصویر پنل ↗</a>
+            <p>کد را جست‌وجو کن، ظرفیت درست را انتخاب کن و بعد اتصال را تأیید کن.</p>
+          </div>
+          <a class="capture" href="assets/price-desk.webp" target="_blank" rel="noopener">
+            <img src="assets/price-desk.webp" alt="پنل فچینو برای اتصال محصولات قبلی" loading="lazy" decoding="async">
+            <span>تصویر واقعی پنل · بزرگ‌نمایی ↗</span>
+          </a>
+          <div class="station">
+            <form aria-label="اتصال محصولات قبلی" hidden><label>کد کالا یا مدل<input name="sku" dir="ltr" value="A12" maxlength="24"></label><small>مدل‌های نمونه A12 و W20 هستند.</small><div class="matches"></div><button>تأیید اتصال</button><output aria-live="polite"></output></form>
+          </div>
         </section>
-        <section class="task" id="pricing">
-          <div><img loading="lazy" src="assets/icons/sync-3d.webp" width="62" height="62" alt=""><strong>محاسبهٔ قیمت</strong></div>
+        <section class="scene" id="pricing">
+          <div class="scene-copy"><div><img loading="lazy" src="assets/icons/sync-3d.webp" width="62" height="62" alt=""><strong>محاسبهٔ قیمت</strong></div>
           <h3>سودت را روی قیمت تأمین‌کننده حساب کن</h3>
           <p>منبع قیمت را جدا از گروه محصول انتخاب کن. واحد ریال و تومان را بررسی کن و روش محاسبه را با تغییر قیمت پایه امتحان کن.</p>
-          <label class="price-range" hidden>قیمت پایه به تومان
-            <input type="range" min="100000" max="900000" step="10000" value="200000">
-            <b>۲۰۰٬۰۰۰</b>
-          </label>
-          <div class="choices" role="group" aria-label="محاسبهٔ قیمت" hidden><button type="button" aria-pressed="true" data-example="۲۰۰٬۰۰۰ تومان">بدون سود</button><button type="button" aria-pressed="false" data-example="۲۱۵٬۰۰۰ تومان">۱۵ هزار ثابت</button><button type="button" aria-pressed="false" data-example="۲۲۰٬۰۰۰ تومان">۱۰٪ سود</button></div>
-          <output>۲۰۰٬۰۰۰ تومان</output>
-          <a href="assets/price-desk.webp" target="_blank" rel="noopener">دیدن تصویر پنل ↗</a>
+            <p>مبلغ را تغییر بده و قیمت نهایی را به مرحلهٔ بعد بفرست. هنوز هیچ قیمتی ثبت نمی‌شود.</p>
+          </div>
+          <a class="capture" href="assets/price-desk.webp" target="_blank" rel="noopener">
+            <img src="assets/price-desk.webp" alt="پنل فچینو برای محاسبهٔ قیمت" loading="lazy" decoding="async">
+            <span>تصویر واقعی پنل · بزرگ‌نمایی ↗</span>
+          </a>
+          <div class="station">
+            <form aria-label="محاسبهٔ قیمت" hidden><label>قیمت منبع به تومان<input name="base" type="number" min="1" max="1000000000" value="200000" required></label><label>روش محاسبه<select name="method"><option>درصد سود</option><option>مبلغ ثابت</option><option>بدون سود</option></select></label><label>سود<input name="profit" type="number" min="0" max="10000000" value="10" required></label><div class="receipt"><i aria-hidden="true"></i><div class="bill"></div></div><button>انتقال به فرم تنوع‌ها</button><output aria-live="polite"></output></form>
+          </div>
         </section>
-        <section class="task" id="variants">
-          <div><img loading="lazy" src="assets/icons/box.svg" width="62" height="62" alt=""><strong>محصول متغیر</strong></div>
+        <section class="scene" id="variants">
+          <div class="scene-copy"><div><img loading="lazy" src="assets/icons/box.svg" width="62" height="62" alt=""><strong>محصول متغیر</strong></div>
           <h3>تغییر قیمت هر رنگ را جدا ببین</h3>
           <p>در میز قیمت تا ۲۰ کالا را به‌ترتیب آزمایش کن. فچینو جهش غیرعادی قیمت را بررسی می‌کند. اگر اطلاعات تنوع‌ها ناقص باشد، قیمت را حدس نمی‌زند.</p>
-          <div class="choices" role="group" aria-label="محصول متغیر" hidden><button type="button" aria-pressed="true" data-example="از ۲۰۰٬۰۰۰ به ۲۲۰٬۰۰۰ تومان رسید. موجود است.">هدفون آبی</button><button type="button" aria-pressed="false" data-example="۲۵۰٬۰۰۰ تومان باقی ماند. موجودی تمام شد.">هدفون سفید</button></div>
-          <output>از ۲۰۰٬۰۰۰ به ۲۲۰٬۰۰۰ تومان رسید. موجود است.</output>
-          <a href="assets/sync-prices.webp" target="_blank" rel="noopener">دیدن تصویر پنل ↗</a>
+            <p>قیمت و موجودی یک رنگ را تغییر بده. در تاریخچه ببین چه اتفاقی برای رنگ دیگر افتاده است.</p>
+          </div>
+          <a class="capture" href="assets/sync-prices.webp" target="_blank" rel="noopener">
+            <img src="assets/sync-prices.webp" alt="پنل فچینو برای محصول متغیر" loading="lazy" decoding="async">
+            <span>تصویر واقعی پنل · بزرگ‌نمایی ↗</span>
+          </a>
+          <div class="station">
+            <form aria-label="محصول متغیر" hidden><label>رنگ هدفون<select name="variant"><option>آبی</option><option>سفید</option></select></label><label>قیمت جدید به تومان<input type="number" name="price" value="220000" min="1" max="1000000000" required></label><label><input type="checkbox" name="available" checked> موجود است</label><div class="stock"></div><button>ثبت تغییر نمونه</button><output aria-live="polite"></output></form>
+          </div>
         </section>
-        <section class="task" id="history">
-          <div><img loading="lazy" src="assets/icons/clock.svg" width="62" height="62" alt=""><strong>تاریخچهٔ قیمت</strong></div>
+        <section class="scene" id="history">
+          <div class="scene-copy"><div><img loading="lazy" src="assets/icons/clock.svg" width="62" height="62" alt=""><strong>تاریخچهٔ قیمت</strong></div>
           <h3>آخرین تغییر قیمت را برگردان</h3>
           <p>برای هر محصول ساده یا تنوع، ۱۰ تغییر اخیر را ببین. برنامه را متوقف کن و آخرین تغییر مجاز را برگردان. موجودی دست نمی‌خورد.</p>
-          <div class="choices" role="group" aria-label="تاریخچهٔ قیمت" hidden><button type="button" aria-pressed="true" data-example="قیمت به ۲۰۰٬۰۰۰ تومان برگشت. قیمت هدفون سفید تغییری نکرد.">بازگردانی آبی</button><button type="button" aria-pressed="false" data-example="بازگردانی مسدود شد تا قیمت دستی تو حفظ شود.">ویرایش دستی بعدی</button></div>
-          <output>قیمت به ۲۰۰٬۰۰۰ تومان برگشت. قیمت هدفون سفید تغییری نکرد.</output>
-          <a href="assets/price-desk.webp" target="_blank" rel="noopener">دیدن تصویر پنل ↗</a>
+            <p>ویرایش دستی بعدی می‌تواند بازگردانی را مسدود کند. برای تمرین، یکی از آخرین قیمت‌ها را انتخاب کن.</p>
+          </div>
+          <a class="capture" href="assets/price-desk.webp" target="_blank" rel="noopener">
+            <img src="assets/price-desk.webp" alt="پنل فچینو برای تاریخچهٔ قیمت" loading="lazy" decoding="async">
+            <span>تصویر واقعی پنل · بزرگ‌نمایی ↗</span>
+          </a>
+          <div class="station">
+            <form aria-label="تاریخچهٔ قیمت" hidden><div class="timeline"></div><label><input name="paused" type="checkbox"> برنامهٔ نمونه را متوقف کردم</label><button>بازگردانی آخرین قیمت انتخابی</button><output aria-live="polite"></output></form>
+          </div>
         </section>
-        <section class="task" id="runs">
-          <div><img loading="lazy" src="assets/icons/settings.svg" width="62" height="62" alt=""><strong>کنترل اجرا</strong></div>
+        <section class="scene" id="runs">
+          <div class="scene-copy"><div><img loading="lazy" src="assets/icons/settings.svg" width="62" height="62" alt=""><strong>کنترل اجرا</strong></div>
           <h3>کار امروز را متوقف کن یا برنامهٔ بعدی را تغییر بده</h3>
           <p>اجرای باز را متوقف کن، ادامه بده یا لغو کن. زمان‌بندی را جداگانه مدیریت کن. بعد از پایان، می‌توانی سابقهٔ اجرا را حذف کنی.</p>
-          <div class="choices" role="group" aria-label="کنترل اجرا" hidden><button type="button" aria-pressed="true" data-example="بعد از پایان کار جاری، ادامهٔ صف منتظر می‌ماند.">توقف اجرا</button><button type="button" aria-pressed="false" data-example="کالاهای باقی‌مانده دوباره در صف بررسی‌اند.">ادامهٔ اجرا</button><button type="button" aria-pressed="false" data-example="نوبت خودکار بعدی اجرا نمی‌شود. اجرای باز را جداگانه متوقف کن.">توقف برنامه</button></div>
-          <output>بعد از پایان کار جاری، ادامهٔ صف منتظر می‌ماند.</output>
-          <a href="assets/sync.webp" target="_blank" rel="noopener">دیدن تصویر پنل ↗</a>
+            <p>در این تمرین زمان سریع‌تر می‌گذرد. توقف اجرای جاری با خاموش کردن نوبت‌های آینده فرق دارد.</p>
+          </div>
+          <a class="capture" href="assets/sync.webp" target="_blank" rel="noopener">
+            <img src="assets/sync.webp" alt="پنل فچینو برای کنترل اجرا" loading="lazy" decoding="async">
+            <span>تصویر واقعی پنل · بزرگ‌نمایی ↗</span>
+          </a>
+          <div class="station">
+            <form aria-label="کنترل اجرا" hidden><label>گروه محصول<select name="scope"><option>هدفون</option><option>ساعت</option></select></label><label>تکرار<select name="period"><option>روزانه</option><option>هفتگی</option><option>ماهانه</option></select></label><label>ساعت شروع<input type="time" value="09:00" name="hour" required></label><progress value="0" max="12" aria-label="تعداد بررسی"></progress><div class="run-actions"><button>شروع نمونه</button><button type="button" disabled>توقف</button><button type="button" disabled>لغو</button></div><output aria-live="polite"></output></form>
+          </div>
         </section>
-        <section class="task" id="reports">
-          <div><img loading="lazy" src="assets/icons/sync-3d.webp" width="62" height="62" alt=""><strong>گزارش هر اجرا</strong></div>
+        <section class="scene" id="reports">
+          <div class="scene-copy"><div><img loading="lazy" src="assets/icons/sync-3d.webp" width="62" height="62" alt=""><strong>گزارش هر اجرا</strong></div>
           <h3>چند کالا بررسی شد و چند قیمت تغییر کرد؟</h3>
           <p>قیمت قبل و بعد هر کالا و تنوع را ببین. نمودارهای ۲۴ نوبت اخیر زمان پردازش و اوج حافظه را نشان می‌دهند. زمان پردازنده مربوط به PHP است، نه کل سرور.</p>
-          <div class="choices" role="group" aria-label="گزارش هر اجرا" hidden><button type="button" aria-pressed="true" data-example="از ۱۲ کالا، قیمت ۳ کالا تغییر کرد، ۸ مورد ثابت ماند و قیمت ۱ مورد پیدا نشد.">نتیجهٔ بررسی</button><button type="button" aria-pressed="false" data-example="در آخرین نوبت، پردازش ۴ ثانیه طول کشید و اوج حافظهٔ درخواست ۶۴ مگابایت بود.">مصرف نمونه</button></div>
-          <output>از ۱۲ کالا، قیمت ۳ کالا تغییر کرد، ۸ مورد ثابت ماند و قیمت ۱ مورد پیدا نشد.</output>
-          <a href="assets/sync-charts.webp" target="_blank" rel="noopener">دیدن تصویر پنل ↗</a>
+            <p>شاخص را عوض کن. نمودار از داده‌های نمونه استفاده می‌کند و فهرست پایین آن نتیجهٔ کارهای خودت را نشان می‌دهد.</p>
+          </div>
+          <a class="capture" href="assets/sync-charts.webp" target="_blank" rel="noopener">
+            <img src="assets/sync-charts.webp" alt="پنل فچینو برای گزارش هر اجرا" loading="lazy" decoding="async">
+            <span>تصویر واقعی پنل · بزرگ‌نمایی ↗</span>
+          </a>
+          <div class="station">
+            <form aria-label="گزارش هر اجرا" hidden><label>شاخص نمودار<select name="metric"><option>زمان پردازش (ثانیه)</option><option>اوج حافظه (مگابایت)</option><option>تعداد درخواست پایگاه داده</option></select></label><div class="bars"></div><div class="log"></div><output aria-live="polite"></output></form>
+          </div>
         </section>
-        <section class="task" id="files">
-          <div><img loading="lazy" src="assets/icons/box.svg" width="62" height="62" alt=""><strong>ورود فایل</strong></div>
+        <section class="scene" id="files">
+          <div class="scene-copy"><div><img loading="lazy" src="assets/icons/box.svg" width="62" height="62" alt=""><strong>ورود فایل</strong></div>
           <h3>فایل تأمین‌کننده را به صف بررسی بفرست</h3>
           <p>برای محصولات ساده از CSV یا XML و برای انتقال محصول متغیر بین دو سایت فچینو از ZIP استفاده کن. ورود عادی موارد تکراری را رد می‌کند.</p>
-          <div class="choices" role="group" aria-label="ورود فایل" hidden><button type="button" aria-pressed="true" data-example="تا ۲۰۰ محصول ساده در فایل ۲ مگابایتی با عنوان و نشانی منبع.">CSV یا XML</button><button type="button" aria-pressed="false" data-example="یک محصول متغیر با دو رنگ و قیمت‌های جدا آمادهٔ بازبینی است.">ZIP نسخهٔ ۲</button></div>
-          <output>تا ۲۰۰ محصول ساده در فایل ۲ مگابایتی با عنوان و نشانی منبع.</output>
-          <a href="assets/transfer.webp" target="_blank" rel="noopener">دیدن تصویر پنل ↗</a>
+            <p>ستون عنوان یا نشانی را پاک کن و نتیجه را ببین. اینجا فقط ساختار سادهٔ نمونه بررسی می‌شود.</p>
+          </div>
+          <a class="capture" href="assets/transfer.webp" target="_blank" rel="noopener">
+            <img src="assets/transfer.webp" alt="پنل فچینو برای ورود فایل" loading="lazy" decoding="async">
+            <span>تصویر واقعی پنل · بزرگ‌نمایی ↗</span>
+          </a>
+          <div class="station">
+            <form aria-label="ورود فایل" hidden><label>نوع فایل<select name="format"><option>CSV</option><option>XML</option><option>ZIP</option></select></label><label>محتوای نمونه<textarea name="fileText" rows="4" dir="ltr"></textarea></label><button>بررسی فایل نمونه</button><small>CSV و XML تا ۲۰۰ محصول ساده و ۲ مگابایت. برای تنوع‌ها بستهٔ ZIP نسخهٔ ۲ بساز.</small><output aria-live="polite"></output></form>
+          </div>
         </section>
-        <section class="task" id="repair">
-          <div><img loading="lazy" src="assets/icons/review.svg" width="62" height="62" alt=""><strong>اصلاح متن</strong></div>
+        <section class="scene" id="repair">
+          <div class="scene-copy"><div><img loading="lazy" src="assets/icons/review.svg" width="62" height="62" alt=""><strong>اصلاح متن</strong></div>
           <h3>توضیحات را بدون تغییر قیمت اصلاح کن</h3>
           <p>برای اصلاح متن‌های بازبینی‌شده از JSON یا مسیر جداگانهٔ جایگزینی ZIP استفاده کن. ترمیم محصول منتشرشده پیش‌نمایش و تأیید جداگانه می‌خواهد.</p>
-          <div class="choices" role="group" aria-label="اصلاح متن" hidden><button type="button" aria-pressed="true" data-example="متن و سئوی پیش‌نویس منطبق آمادهٔ جایگزینی است.">پیش‌نویس</button><button type="button" aria-pressed="false" data-example="بعد از تأیید ترمیم، متن تغییر می‌کند و قیمت، تصاویر و نشانی ثابت می‌مانند.">منتشرشده</button></div>
-          <output>متن و سئوی پیش‌نویس منطبق آمادهٔ جایگزینی است.</output>
-          <a href="assets/transfer.webp" target="_blank" rel="noopener">دیدن تصویر پنل ↗</a>
+            <p>برای محصول منتشرشده، متن کامل باید دست‌کم ۸۰۰ کلمه و محصول حداقل ۵ ویژگی معتبر داشته باشد. فرض کرده‌ایم نمونه از این بررسی گذشته است.</p>
+          </div>
+          <a class="capture" href="assets/transfer.webp" target="_blank" rel="noopener">
+            <img src="assets/transfer.webp" alt="پنل فچینو برای اصلاح متن" loading="lazy" decoding="async">
+            <span>تصویر واقعی پنل · بزرگ‌نمایی ↗</span>
+          </a>
+          <div class="station">
+            <form aria-label="اصلاح متن" hidden><label>وضعیت کالا<select name="target"><option>پیش‌نویس</option><option>منتشرشده</option></select></label><label>عنوان پیشنهادی<input name="copy" value="هدفون بی‌سیم آریا" maxlength="80" required></label><div class="compare"></div><label><input type="checkbox" required name="approval"> جایگزینی متن را تأیید می‌کنم</label><button>اعمال روی نمونه</button><button type="button" disabled>بازگردانی متن</button><output aria-live="polite"></output></form>
+          </div>
         </section>
-        <section class="task" id="translation">
-          <div><img loading="lazy" src="assets/icons/article-3d.webp" width="62" height="62" alt=""><strong>ترجمه و بازنویسی</strong></div>
+        <section class="scene" id="translation">
+          <div class="scene-copy"><div><img loading="lazy" src="assets/icons/article-3d.webp" width="62" height="62" alt=""><strong>ترجمه و بازنویسی</strong></div>
           <h3>برای مقالهٔ مجاز، پیش‌نویس فارسی بساز</h3>
           <p>منبع مقاله را با عنوان و دسته فیلتر کن. با اتصال سرویس هوش مصنوعی، ترجمه را انتخاب کن یا متن فارسی را بازنویسی کن. قبل از پذیرش، متن را با اصل مقاله بسنج.</p>
-          <div class="choices" role="group" aria-label="ترجمه و بازنویسی" hidden><button type="button" aria-pressed="true" data-example="Battery care ← راهنمای نگهداری از باتری">ترجمه</button><button type="button" aria-pressed="false" data-example="نکاتی دربارهٔ باتری ← چطور از باتری مراقبت کنیم؟">بازنویسی</button></div>
-          <output>Battery care ← راهنمای نگهداری از باتری</output>
-          <a href="assets/content.webp" target="_blank" rel="noopener">دیدن تصویر پنل ↗</a>
+            <p>پیشنهاد را پیش از پذیرش ویرایش کن. برای انتخاب جداگانهٔ عنوان و سئو به دموی نگارش برو.</p>
+          </div>
+          <a class="capture" href="assets/content.webp" target="_blank" rel="noopener">
+            <img src="assets/content.webp" alt="پنل فچینو برای ترجمه و بازنویسی" loading="lazy" decoding="async">
+            <span>تصویر واقعی پنل · بزرگ‌نمایی ↗</span>
+          </a>
+          <div class="station">
+            <form aria-label="ترجمه و بازنویسی" hidden><label>مقصد<select name="dest"><option>نوشته</option><option>برگه</option><option>نمونه‌کار ثبت‌شده</option></select></label><label>نوع درخواست<select name="mode"><option>ترجمه</option><option>بازنویسی</option></select></label><blockquote></blockquote><label>پیشنهاد قابل ویرایش<textarea name="suggestion" required rows="3"></textarea></label><button>پذیرش در نسخهٔ کاری</button><small>پیشنهادها از پیش نوشته شده‌اند. برای تولید واقعی، سرویس هوش مصنوعی و کلید خودت را وصل کن.</small><output aria-live="polite"></output></form>
+          </div>
         </section>
-        <section class="task" id="photos">
-          <div><img loading="lazy" src="assets/icons/media.svg" width="62" height="62" alt=""><strong>مدیریت تصویر</strong></div>
+        <section class="scene" id="photos">
+          <div class="scene-copy"><div><img loading="lazy" src="assets/icons/media.svg" width="62" height="62" alt=""><strong>مدیریت تصویر</strong></div>
           <h3>تصاویر محصول و مقاله را مرور کن</h3>
           <p>تصویر شاخص و گالری را بررسی کن. برای تصاویر مقاله، نام فایل و متن جایگزین را تنظیم کن و در صورت نیاز بهینه‌سازی را فعال کن.</p>
-          <div class="choices" role="group" aria-label="مدیریت تصویر" hidden><button type="button" aria-pressed="true" data-example="یک عکس شاخص و دو نمای دیگر برای گالری انتخاب شده‌اند.">محصول</button><button type="button" aria-pressed="false" data-example="متن جایگزین تصویر داخل مقاله «نمای درگاه شارژ هدفون» است.">مقاله</button></div>
-          <output>یک عکس شاخص و دو نمای دیگر برای گالری انتخاب شده‌اند.</output>
-          <a href="assets/media.webp" target="_blank" rel="noopener">دیدن تصویر پنل ↗</a>
+            <p>نام فایل و شرح تصویر را بنویس. پیش‌نمایش، درخواست بهینه‌سازی را نشان می‌دهد و فایل واقعی را تغییر نمی‌دهد.</p>
+          </div>
+          <a class="capture" href="assets/media.webp" target="_blank" rel="noopener">
+            <img src="assets/media.webp" alt="پنل فچینو برای مدیریت تصویر" loading="lazy" decoding="async">
+            <span>تصویر واقعی پنل · بزرگ‌نمایی ↗</span>
+          </a>
+          <div class="station">
+            <form aria-label="مدیریت تصویر" hidden><figure><img src="assets/watch-sample.webp" alt="ساعت نمونه" width="104" loading="lazy"><figcaption></figcaption></figure><label>نام فایل مقاله<input name="filename" dir="ltr" value="watch" maxlength="40"></label><label>متن جایگزین<input name="alt" value="نمای صفحهٔ ساعت" maxlength="90"></label><label><input type="checkbox" name="optimize"> بهینه‌سازی تصویر در صورت امکان</label><output aria-live="polite"></output></form>
+          </div>
         </section>
-        <section class="task" id="roles">
-          <div><img loading="lazy" src="assets/icons/shield.svg" width="62" height="62" alt=""><strong>دسترسی تیم</strong></div>
+        <section class="scene" id="roles">
+          <div class="scene-copy"><div><img loading="lazy" src="assets/icons/shield.svg" width="62" height="62" alt=""><strong>دسترسی تیم</strong></div>
           <h3>کار بازبینی را بین همکاران تقسیم کن</h3>
           <p>دسترسی بازبینی، ورود، حذف و مدیریت را جدا تنظیم کن. مدیر از صفحهٔ کارها پیشرفت و خطاهای پردازش پس‌زمینه را پیگیری می‌کند.</p>
-          <div class="choices" role="group" aria-label="دسترسی تیم" hidden><button type="button" aria-pressed="true" data-example="متن و مشخصات را می‌بیند و اصلاح می‌کند. برای ورود به وردپرس مجوز جدا می‌خواهد.">بازبین</button><button type="button" aria-pressed="false" data-example="منابع و تنظیمات را می‌بیند و وضعیت کارها را پیگیری می‌کند.">مدیر افزونه</button></div>
-          <output>متن و مشخصات را می‌بیند و اصلاح می‌کند. برای ورود به وردپرس مجوز جدا می‌خواهد.</output>
-          <a href="assets/jobs.webp" target="_blank" rel="noopener">دیدن تصویر پنل ↗</a>
+            <p>نقش را عوض کن و ببین چه کارهایی در دسترس هر همکار قرار می‌گیرد.</p>
+          </div>
+          <a class="capture" href="assets/jobs.webp" target="_blank" rel="noopener">
+            <img src="assets/jobs.webp" alt="پنل فچینو برای دسترسی تیم" loading="lazy" decoding="async">
+            <span>تصویر واقعی پنل · بزرگ‌نمایی ↗</span>
+          </a>
+          <div class="station">
+            <form aria-label="دسترسی تیم" hidden><label>همکار<select name="person"><option>سارا · بازبین</option><option>علی · مدیر</option></select></label><div class="rights"></div><button>ذخیرهٔ دسترسی نمونه</button><output aria-live="polite"></output></form>
+          </div>
         </section>
-        </div>
       </section>
 
       <section id="features" class="wrap capability-tour">

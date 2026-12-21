@@ -1,0 +1,102 @@
+#workshop { padding-block:5rem; --tone:#245ec9; --wash:#e1eeff; }
+#workshop [hidden], #workshop output:empty {display:none}
+.lab-intro,.scene { display:grid; align-items:center; gap:30px 5%; grid-template-columns: minmax(0,1fr) minmax(0,1.1fr); }
+.lab-intro {padding:clamp(22px,4vw,60px); background:radial-gradient(ellipse at 12% 10%,#395ba1,#15294c 68%); color:white; border-radius:36px}
+.lab-intro :is(h2,p,em) {color:white}
+.lab-intro .eyebrow {color:#98f0dc}
+.lab-intro button {margin-top:16px}
+#workshop>nav {display:flex; flex-wrap:wrap; gap:8px 18px; justify-content:center; padding:32px 0}
+#workshop>nav a {color:var(--primary-dark); font-weight:650; padding:8px 0; border-bottom:2px solid var(--line)}
+#workshop>nav a:hover {border-color:currentColor}
+.scene {grid-template-areas:'copy shot' 'form shot';padding:clamp(32px,6vw,86px) 2%; position:relative; isolation:isolate; scroll-margin-top:12px}
+.scene::before {content:'';position:absolute;inset:5% -1%;z-index:-1;background:radial-gradient(ellipse closest-side,var(--wash),transparent);width:68%; right:auto}
+.scene-copy {grid-area:copy}
+.scene-copy>div {display:flex;align-items:center;gap:14px;color:var(--tone)}
+.scene-copy h3 {font-size:clamp(1.55rem,2.4vw,2.25rem);line-height:1.55;margin:12px 0}
+.scene-copy p,.lab-intro p,#sandbox p {line-height:2;margin:8px 0}
+.scene-copy p:last-child {color:var(--muted);font-size:.94rem;border-inline-start:3px solid var(--tone);padding-inline-start:14px}
+.capture {grid-area:shot; display:block; min-width:0;background:white; padding:9px; border-radius:18px; box-shadow:0 20px 60px #19396820,0 0 0 1px #17396013; color:var(--primary-dark);text-align:center;overflow:hidden}
+.lab-intro .capture {grid-area:auto;transform:rotate(-3deg)}
+.capture img {width:100%;height:auto;display:block;border-radius:10px}
+.capture span {display:block;padding:10px 0 3px;font-size:.86rem;font-weight:650}
+.station {grid-area:form;min-width:0}
+.station>button,.next-tool {background:transparent;color:var(--tone);border:0;font-weight:700;padding:12px 0;min-height:44px}
+#templates,#links,#history,#files,#photos {grid-template-areas:'shot copy' 'shot form';--tone:#12675f;--wash:#cef4ed}
+#templates::before {inset:3% -1%;width:auto;background:repeating-linear-gradient(0deg,#d9eeeb 0 1px,transparent 1px 35px),#f0fbf9;border-radius:30px}
+#mapping,#runs,#roles {grid-template-areas:'copy copy' 'form shot';--tone:#593ca4;--wash:#ece6ff}
+:is(#mapping,#runs,#roles) .scene-copy {display:grid;grid-template-columns:1fr 1fr;gap:0 5%;align-items:center}
+:is(#mapping,#runs,#roles) .scene-copy p {grid-column:2;grid-row:1}
+:is(#mapping,#runs,#roles) .scene-copy p:last-child {grid-row:2}
+#duplicates {border-block:1px dashed #acc2df}
+#links::before {inset:10% 0 10% auto;background:var(--wash);width:43%;border-radius:50%}
+#pricing {background:linear-gradient(125deg,#142c53,#194477);padding-inline:4%;border-radius:38px;--tone:#9bf0db}
+#pricing .scene-copy :is(p,h3) {color:white}
+#pricing::before {display:none}
+#variants {--tone:#165da4; grid-template-areas:'copy form' 'shot form'}
+#history .capture {transform:rotate(2deg)}
+#runs {background:linear-gradient(#f2edff,transparent);border-radius:36px}
+#reports {grid-template-areas:'form copy' 'form shot';--tone:#116760}
+#files::before {background:linear-gradient(125deg,#dcf6ef,#e7eeff);inset:4% -1%;width:auto;clip-path:polygon(0 10%,100% 0,100% 90%,0 100%)}
+#repair {grid-template-areas:'copy form' 'shot form';--tone:#89412c;--wash:#ffe7d7}
+#translation {border-top:5px solid var(--wash);--tone:#593ca4;--wash:#eeeaff}
+#photos::before {inset:10% 1% 10% auto;width:48%;border-radius:70px 16px;background:var(--wash)}
+#roles {border:1px solid #ded5f5;border-radius:32px;padding:4%}
+#workshop form {display:grid;gap:14px;background:white;color:var(--ink);padding:clamp(16px,2vw,28px);border:1px solid var(--line);border-radius:20px;box-shadow:0 12px 36px #143d7210;font-size:.95rem;min-width:0}
+#workshop label {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;font-weight:650;min-width:0;overflow-wrap:anywhere}
+#workshop :is(input:not([type=checkbox],[type=radio]),select,textarea) {font:inherit;color:var(--ink);border:1px solid #b6c8dc;border-radius:10px;min-height:44px;background:#fafcff;padding:8px;max-width:100%;min-width:0;flex:1 1 155px}
+#workshop textarea {flex-basis:100%;resize:vertical}
+#workshop :is(input[type=checkbox],input[type=radio]) {width:21px;height:21px;accent-color:#255ac0;cursor:pointer}
+#workshop :is(progress,output) {width:100%;accent-color:#228376}
+#workshop :is(output,.compare,.stock,.log,.bill,blockquote) {padding:12px 16px;border-radius:10px;line-height:1.9;white-space:pre-line;overflow-wrap:anywhere;background:#eef4fc;margin:0}
+#workshop output {color:#09594f;background:#e4f7f2;font-weight:700}
+#workshop form button,#sandbox .exit {min-height:44px;background:#2156b4;color:white;border:0;border-radius:11px;padding:9px 16px;font-weight:700}
+#workshop form button:disabled {background:#dce4ef;color:#455671;cursor:default}
+#workshop form button:enabled:hover {background:#143f86}
+#workshop form :is(.fields,.rights,.queue,.matches,.timeline) label {padding:8px 0;border-bottom:1px solid var(--line)}
+#workshop form small {color:var(--muted);line-height:1.9}
+#workshop .run-actions {display:flex;flex-wrap:wrap;gap:8px}
+#workshop .bars {display:flex;align-items:end;gap:5px;border-bottom:2px solid #c1e1dc}
+#workshop .bars button {flex:1;padding:0;background:linear-gradient(#207e79,#155574);border-radius:8px 8px 0 0}
+#workshop form figure {margin:0;display:flex;gap:12px;align-items:center;overflow-wrap:anywhere}
+#workshop .log {max-height:180px;overflow:auto}
+#sandbox {width:min(960px,96vw);max-height:90dvh;padding:0;border:0;border-radius:22px;background:#f1f5fb;color:var(--ink);overscroll-behavior:contain}
+#sandbox::backdrop {background:#091937b8;backdrop-filter:blur(6px)}
+body:has(#sandbox[open]) {overflow:hidden}
+#sandbox header {display:flex;align-items:center;gap:10px;padding:14px;background:white;position:sticky;top:0;z-index:2;border-bottom:1px solid var(--line)}
+#sandbox .exit {margin-inline-start:auto;font-size:.86rem}
+.console {display:grid;grid-template-columns:210px minmax(0,1fr)}
+.console nav {display:flex;flex-direction:column;background:#192f50;padding:12px;gap:2px}
+.console nav button {color:white;text-align:start;padding:8px 12px;font-size:.94rem;border:0;background:transparent;border-radius:8px;min-height:42px}
+.console nav button:is(:hover,[aria-pressed=true]) {background:#305e9e}
+.workspace {padding:clamp(16px,3vw,36px);min-width:0}
+#sandbox .workspace>label {display:none}
+.workspace h3 {margin:12px 0;font-size:1.4rem}
+@media (max-width:800px) {
+  #workshop .scene,.lab-intro {grid-template-columns:minmax(0,1fr);gap:20px;padding:32px 16px}
+  #workshop .scene {grid-template-areas:'copy' 'shot' 'form'}
+  #workshop .scene-copy {display:block}
+  #workshop .capture {transform:none}
+  .console {display:block}
+  .console nav {display:none}
+  #sandbox .workspace>label {display:flex}
+  #sandbox header b {font-size:.8rem}
+  #sandbox .exit {padding:6px}
+  #workshop>nav {justify-content:start;gap:6px 14px;font-size:.9rem}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .scene.arrived .capture {animation:panel-in .68s both}
+  .scene.arrived .scene-copy img {animation:pop-in .65s both}
+  .capture img {transition:transform .35s}
+  .capture:hover img {transform:scale(1.025)}
+  #sandbox[open],#mount form {animation:panel-in .3s}
+  .bars button {animation:grow-bar .5s;transform-origin:bottom}
+  @keyframes panel-in {from {opacity:0;translate:0 24px}}
+  @keyframes pop-in {from {transform:rotate(-18deg) scale(.5)}}
+  @keyframes grow-bar {from {transform:scaleY(.1)}}
+}
+.capture.evidence {grid-area:auto;margin-top:22px;max-width:520px}
+.more-tools {display:flex;flex-wrap:wrap;gap:12px;padding-top:12px;border-top:1px solid var(--line);font-size:.9rem;color:var(--primary-dark)}
+.receipt {display:flex;align-items:center;gap:14px}
+.receipt i {flex:0 0 64px;height:64px;border-radius:50%;background:conic-gradient(#09ab91 var(--share),#2156b4 0);mask:radial-gradient(closest-side,transparent 58%,black 60%)}
+.receipt .bill {flex:1}
+@media (max-width:420px) {.receipt i {flex-basis:42px;height:42px}}

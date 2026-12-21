@@ -241,38 +241,3 @@
   document.addEventListener('visibilitychange', syncVisibility);
   syncVisibility();
 })();
-
-document.querySelectorAll('.task .choices').forEach(group => {
-  group.hidden = false;
-  group.addEventListener('click', event => {
-    const choice = event.target.closest('[data-example]');
-    if (!choice) return;
-    group.querySelectorAll('button').forEach(button => {
-      button.setAttribute('aria-pressed', String(button === choice));
-    });
-    const output = group.nextElementSibling;
-    output.textContent = choice.dataset.example;
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      output.animate([{opacity: .45, transform: 'translateY(5px)'}, {opacity: 1, transform: 'none'}], 240);
-    }
-  });
-});
-
-const priceRange = document.querySelector('.price-range');
-const basePrice = priceRange.querySelector('input');
-const methods = document.querySelectorAll('#pricing button');
-function calculateExamples() {
-  const price = Number(basePrice.value);
-  const format = new Intl.NumberFormat('fa-IR');
-  priceRange.querySelector('b').textContent = format.format(price);
-  const totals = [price, price + 15000, Math.round(price * 1.1)];
-  methods.forEach((button, index) => {
-    button.dataset.example = format.format(totals[index]) + ' تومان';
-    if (button.getAttribute('aria-pressed') === 'true') {
-      document.querySelector('#pricing output').textContent = button.dataset.example;
-    }
-  });
-}
-priceRange.hidden = false;
-basePrice.addEventListener('input', calculateExamples);
-calculateExamples();

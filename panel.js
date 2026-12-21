@@ -1,0 +1,363 @@
+(() => {
+  const root = document.querySelector('#workshop');
+  const dialog = root.querySelector('dialog');
+  const scenes = [...root.querySelectorAll('.scene')];
+  const tool = dialog.querySelector('select');
+  const mount = dialog.querySelector('#mount');
+  const forms = {};
+  const number = n => n.toLocaleString('fa-IR');
+  const money = n => number(n) + ' تومان';
+  const write = (form, message) => {
+    const out = form.querySelector('output');
+    out.textContent = message;
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      out.animate([{transform:'translateY(4px)',opacity:.5},{transform:'none',opacity:1}],220);
+  };
+  function row(parent, text, type, name, value) {
+    const label = document.createElement('label');
+    const input = document.createElement('input');
+    input.type = type;
+    input.name = name;
+    input.value = value;
+    label.append(text, input);
+    parent.append(label);
+    return input;
+  }
+  let active;
+  function show(scene) {
+    if (active) active.querySelector('.station').prepend(mount.firstElementChild);
+    active = scene;
+    mount.append(forms[scene.id]);
+    tool.value = scene.id;
+    const heading = dialog.querySelector('h3');
+    heading.textContent = scene.querySelector('h3').textContent;
+    dialog.querySelector('p').textContent = scene.querySelector('.scene-copy p:last-child').textContent;
+    dialog.querySelectorAll('nav button').forEach(btn => btn.setAttribute('aria-pressed', btn.value === scene.id));
+    if (!dialog.open) dialog.showModal();
+    dialog.scrollTop = 0;
+    heading.focus({preventScroll:true});
+  }
+  tool.onchange = () => show(document.getElementById(tool.value));
+  dialog.querySelector('.exit').onclick = () => dialog.close();
+  dialog.onclose = () => {
+    active.querySelector('.station').prepend(mount.firstElementChild);
+    active = null;
+  };
+  dialog.querySelector('.next-tool').onclick = () => show(scenes[(scenes.indexOf(active)+1)%scenes.length]);
+  const launch = root.querySelector('.launch');
+  launch.hidden = false;
+  launch.onclick = () => show(scenes[0]);
+  document.querySelectorAll('[data-launch]').forEach(link => {
+    link.onclick = event => {
+      event.preventDefault();
+      show(scenes[0]);
+    };
+  });
+  dialog.querySelectorAll('.more-tools a').forEach(link => link.onclick = () => dialog.close());
+  scenes.forEach(scene => {
+    const form = forms[scene.id] = scene.querySelector('form');
+    form.hidden = false;
+    form.addEventListener('submit', event => event.preventDefault());
+    const label = scene.querySelector('strong').textContent;
+    tool.add(new Option(label, scene.id));
+    for (const target of [dialog.querySelector('nav'),scene.querySelector('.station')]) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.value = scene.id;
+      btn.textContent = target.tagName === 'NAV' ? label : 'تمرین در پنل آزمایشی ↗';
+      btn.onclick = () => show(scene);
+      target.append(btn);
+    }
+  });
+
+  const events = [];
+  function record(message) {
+    events.unshift(message);
+    events.length = Math.min(10, events.length);
+    forms.reports.querySelector('.log').textContent = events.join('\n');
+  }
+  record('آخرین فعالیت‌های تو در این قسمت ثبت می‌شوند.');
+  const source = forms['source-test'];
+  source.onsubmit = () => {
+    const page = source.elements.url.selectedIndex;
+    const n = page === 2 ? 0 : page === 1 && !source.elements.method.selectedIndex ? 2 : 3;
+    source.querySelector('progress').value = n;
+    write(source, n === 0 ? 'محتوای خواندنی پیدا نشد. صفحهٔ دیگری را امتحان کن.' :
+      (page ? 'گوشی A12' : 'ساعت W20') + ' · عکس پیدا شد · ' +
+      (n === 2 ? 'قیمت مبهم است. خواندن از داخل صفحه را امتحان کن.' : money(page ? 8700000 : 920000)));
+    record('آزمایش منبع · ' + number(n) + ' فیلد از ۳');
+  };
+  source.oninput = () => { source.querySelector('progress').value = 0; write(source,'برای دیدن نتیجه، آزمایش را اجرا کن.'); };
+  const templates = forms.templates;
+  const fields = templates.querySelector('.fields');
+  const presets = ['رنگ، حافظه، اندازه نمایشگر','جنس بند، رنگ، قطر صفحه','ظرفیت، ارتفاع، عرض','پردازنده، حافظه، وزن'];
+  templates.elements.preset.onchange = ({target}) => {
+    templates.elements.pattern.value = target.value + ' | ' + presets[target.selectedIndex];
+    fields.replaceChildren();
+    write(templates,'الگو را ویرایش کن یا ردیف بساز.');
+  };
+  templates.onsubmit = () => {
+    const parts = templates.elements.pattern.value.split('|');
+    const names = [...new Set((parts[1] || '').split(/[،,]/).map(s => s.trim()))];
+    if (parts.length !== 2 || !parts[0].trim() || names.length > 30 || names.some(n => n.length < 2 || n.length > 80))
+      return write(templates,'نمونهٔ معتبر برای یک دسته ← گوشی | رنگ، حافظه');
+    const previous = new Map([...fields.querySelectorAll('label')].map(l => [l.textContent,l.firstElementChild.value]));
+    fields.replaceChildren();
+    names.forEach(name => row(fields,name,'text','fact',previous.get(name) || ''));
+    fields.oninput = () => write(templates, number([...fields.querySelectorAll('input')].filter(el=>el.value.trim()).length)+' از '+number(names.length)+' ویژگی تکمیل شد.');
+    fields.oninput();
+  };
+  const mapping = forms.mapping;
+  mapping.onsubmit = () => {
+    const {body,color} = mapping.elements;
+    if (!body.selectedIndex || !color.selectedIndex) return write(mapping,'هر دو معادل را انتخاب کن.');
+    const result = 'رنگ بدنه ← '+body.value+' · رنگ محصول ← '+color.value;
+    write(mapping,result+' · برای ورود بعدی ذخیره شد.');
+    record(result);
+  };
+  const queue = forms.duplicates;
+  const items = ['تلویزیون ۵۵ اینچ','تلویزیون ۶۵ اینچ','ساعت W20 · بدون قیمت'];
+  const imported = new Set();
+  function filter() {
+    const list = queue.querySelector('.queue');
+    list.replaceChildren();
+    items.forEach((text,i) => {
+      const f = queue.elements.filter.selectedIndex;
+      if (imported.has(i) || (f === 1 && i === 2) || (f === 2 && i !== 2)) return;
+      row(list,text,'checkbox','item',i).disabled = i === 2;
+    });
+    write(queue,list.childElementCount ? 'در این نمونه قیمت الزامی است.' : 'این صف خالی است.');
+  }
+  queue.elements.filter.onchange = filter;
+  filter();
+  queue.onsubmit = () => {
+    const checked = [...queue.querySelectorAll(':checked')].filter(input => input.name === 'item');
+    if (!checked.length) return write(queue,'یک محصول کامل را انتخاب کن.');
+    checked.forEach(input=>imported.add(+input.value));
+    filter();
+    const result = number(checked.length)+' پیش‌نویس ساخته شد · مجموع '+number(imported.size);
+    write(queue,result); record(result);
+  };
+  const links = forms.links;
+  function search() {
+    const list = links.querySelector('.matches');
+    list.replaceChildren();
+    const term = links.elements.sku.value.trim().toUpperCase();
+    ['A12 · ۶۴ گیگ','A12 · ۱۲۸ گیگ','W20 · ساعت'].filter(text=>term && text.includes(term)).forEach(text=>row(list,text,'radio','match',text));
+    write(links,list.childElementCount ? 'مدل درست را انتخاب کن.' : 'نتیجه‌ای پیدا نشد.');
+  }
+  links.elements.sku.oninput = search;
+  search();
+  links.onsubmit = () => {
+    const chosen = links.querySelector(':checked');
+    if (chosen) {write(links,chosen.value+' متصل شد.');record('اتصال '+chosen.value);}
+  };
+
+  const {pricing,variants,history,runs,reports} = forms;
+  const {base,profit,method} = pricing.elements;
+  function calculate() {
+    profit.disabled = method.selectedIndex === 2;
+    if (!pricing.checkValidity()) { pricing.querySelector('.bill').textContent = ''; write(pricing,'مبلغ معتبر وارد کن.'); return; }
+    const gain = [Math.round(+base.value * +profit.value / 100),+profit.value,0][method.selectedIndex];
+    const total = +base.value + gain;
+    pricing.querySelector('.receipt').style.setProperty('--share', (100*gain/total)+'%');
+    pricing.querySelector('.bill').textContent = 'قیمت پایه '+money(+base.value)+' · سود '+money(gain);
+    write(pricing,'قیمت فروش '+money(total));
+    return total;
+  }
+  method.onchange = () => { profit.value = [10,15000,0][method.selectedIndex]; calculate(); };
+  pricing.oninput = calculate;
+  calculate();
+  pricing.onsubmit = () => {
+    const total = calculate();
+    if (total > 1e9) return write(pricing,'برای این تمرین قیمت زیر یک میلیارد تومان انتخاب کن.');
+    variants.elements.price.value = total;
+    if (dialog.open) show(document.getElementById('variants'));
+    else document.getElementById('variants').scrollIntoView();
+    write(variants,'قیمت پیشنهادی '+money(total)+' آمادهٔ ثبت است.');
+  };
+  const colors = [{name:'آبی',price:200000,available:true,past:[190000]},{name:'سفید',price:250000,available:false,past:[240000]}];
+  function renderStock() {
+    variants.querySelector('.stock').textContent = colors.map(c=>c.name+' · '+money(c.price)+(c.available?' · موجود':' · ناموجود')).join('\n');
+    const timeline = history.querySelector('.timeline');
+    timeline.replaceChildren();
+    colors.forEach((c,i) => {
+      if (!c.past.length) return;
+      row(timeline,c.name+' · از '+money(c.price)+' به '+money(c.past.at(-1)),'radio','undo',i);
+      const older = document.createElement('small');
+      older.textContent = 'قیمت‌های قبلی · '+c.past.slice().reverse().map(number).join('، ');
+      timeline.append(older);
+    });
+    history.querySelector('button').disabled = !timeline.childElementCount;
+    write(history,timeline.childElementCount?'یک رنگ را انتخاب کن.':'قیمت دیگری برای بازگردانی نمانده است.');
+  }
+  const {variant,price,available} = variants.elements;
+  variant.onchange = () => {
+    const c = colors[variant.selectedIndex];
+    price.value = c.price;
+    available.checked = c.available;
+    write(variants,'قیمت و موجودی '+c.name+' را ویرایش کن.');
+  };
+  variants.onsubmit = () => {
+    const c = colors[variant.selectedIndex];
+    if (Math.abs(+price.value - c.price) > c.price * .30) return write(variants,'تغییر بیش از ۳۰٪ است. قیمت منبع را دوباره بررسی کن.');
+    const old = c.price;
+    if (+price.value !== old) { c.past.push(old); c.past = c.past.slice(-10); }
+    c.price = +price.value;
+    c.available = available.checked;
+    renderStock();
+    const result = c.name+' · '+number(old)+' ← '+money(c.price)+(c.available?' · موجود':' · ناموجود');
+    record(result); write(variants,result);
+  };
+  history.onsubmit = () => {
+    const choice = history.querySelector('input[type=radio]:checked');
+    if (!choice || !history.elements.paused.checked) return write(history,'رنگ را انتخاب کن و توقف برنامه را تأیید کن.');
+    const c = colors[+choice.value];
+    c.price = c.past.pop();
+    if (variant.selectedIndex === +choice.value) variant.onchange();
+    renderStock();
+    const result = c.name+' به '+money(c.price)+' برگشت. موجودی حفظ شد.';
+    write(history,result);record(result);
+  };
+  renderStock();
+
+  const [start,pause,cancel] = runs.querySelectorAll('button');
+  const progress = runs.querySelector('progress');
+  let timer;
+  function stop(reason) {
+    clearInterval(timer);
+    start.disabled = false;
+    pause.disabled = cancel.disabled = true;
+    pause.textContent = 'توقف';
+    runs.querySelectorAll('select,input').forEach(el=>el.disabled=false);
+    const message = runs.elements.scope.value+' · '+reason+' · '+number(progress.value)+' بررسی';
+    write(runs,message);record(message);
+  }
+  function resume() {
+    pause.textContent = 'توقف';
+    timer = setInterval(() => {
+      progress.value++;
+      write(runs,number(progress.value)+' از ۱۲ بررسی شد.');
+      if (progress.value === 12) stop('پایان اجرا');
+    },750);
+  }
+  runs.onsubmit = () => {
+    if (start.disabled) return;
+    start.disabled = true;
+    pause.disabled = cancel.disabled = false;
+    progress.value = 0;
+    runs.querySelectorAll('select,input').forEach(el=>el.disabled=true);
+    write(runs,runs.elements.period.value+' · '+runs.elements.hour.value+' · آغاز اجرا');
+    resume();
+  };
+  pause.onclick = () => {
+    if (pause.textContent === 'ادامه') return resume();
+    clearInterval(timer);
+    pause.textContent = 'ادامه';
+    write(runs,'متوقف شد · '+number(12-progress.value)+' کالا باقی مانده است.');
+  };
+  cancel.onclick = () => stop('لغو شد');
+  function chart() {
+    const bars = reports.querySelector('.bars');
+    bars.replaceChildren();
+    const values = [[2,5,4,7,5,3],[45,62,47,38,64,59],[36,25,48,31,43,50]][reports.elements.metric.selectedIndex];
+    values.forEach((val,i) => {
+      const bar = document.createElement('button');
+      bar.type='button';
+      bar.style.height = (val / Math.max(...values) * 90 + 28)+'px';
+      bar.textContent = number(val);
+      bar.onclick = () => write(reports,'نوبت '+number(i+1)+' · '+reports.elements.metric.value+' · '+number(val));
+      bars.append(bar);
+    });
+    bars.lastElementChild.click();
+  }
+  reports.oninput = chart;
+  chart();
+  const {files,repair,translation,photos,roles} = forms;
+  const {format,fileText} = files.elements;
+  function sample() {
+    fileText.value = ['source_url,title\nhttps://shop.example/watch,ساعت W20',
+      '<products><product><source_url>https://shop.example/watch</source_url><title>ساعت W20</title></product></products>',
+      'هدفون آریا · دو تنوع\nآبی · سفید'][format.selectedIndex];
+    fileText.readOnly = format.selectedIndex === 2;
+    write(files,'نمونه را بررسی کن. هیچ فایلی ارسال نمی‌شود.');
+  }
+  format.onchange = sample;
+  sample();
+  files.onsubmit = () => {
+    const raw = fileText.value.trim();
+    let rows;
+    if (format.selectedIndex === 2) return write(files,'نمایش محتوای بستهٔ نمونه · ۱ محصول متغیر و ۲ رنگ برای بررسی');
+    if (!format.selectedIndex) {
+      const [head,...lines] = raw.split(/\r?\n/);
+      rows = lines.map(line => ['source_url','title'].map(key=>line.split(',')[head.split(',').indexOf(key)]));
+    } else {
+      if (/<!DOCTYPE/i.test(raw)) return write(files,'فقط ساختار سادهٔ نمونه را وارد کن.');
+      const xml = new DOMParser().parseFromString(raw,'application/xml');
+      rows = xml.querySelector('parsererror') ? [] : [...xml.querySelectorAll('products > product')].map(el=>['source_url','title'].map(key=>el.querySelector(key)?.textContent));
+    }
+    const ok = rows.length && rows.length <= 200 && rows.every(([url,title])=>/^https?:\/\/\S+$/.test(url) && title?.trim());
+    write(files,ok ? number(rows.length)+' ردیف با عنوان و نشانی برای بازبینی پیدا شد.' : 'ساختار نمونه، نشانی source_url و عنوان title را بررسی کن.');
+  };
+  const {copy,approval,target} = repair.elements;
+  const undo = repair.querySelector('button[type=button]');
+  const titles = ['هدفون آریا','هدفون آریا مدل A'];
+  let backup;
+  function compare() {
+    repair.querySelector('.compare').textContent = 'فعلی · '+titles[target.selectedIndex]+'\nپیشنهاد · '+copy.value;
+    approval.checked = false;
+    undo.disabled = !backup || backup.index !== target.selectedIndex;
+    write(repair,'قیمت و تصویر ثابت می‌مانند.');
+  }
+  target.onchange = copy.oninput = compare;
+  compare();
+  repair.onsubmit = () => {
+    const index = target.selectedIndex;
+    if (!copy.value.trim() || copy.value.trim() === titles[index]) return write(repair,'عنوان تازه‌ای وارد کن.');
+    backup = {index,title:titles[index]};
+    titles[index] = copy.value.trim();
+    compare();
+    write(repair,'عنوان نمونه به‌روز شد.');
+    record('اصلاح عنوان · '+target.value);
+  };
+  undo.onclick = () => {titles[backup.index]=backup.title;backup=null;compare();write(repair,'عنوان قبلی برگشت.');};
+  const {mode,suggestion,dest} = translation.elements;
+  function suggest() {
+    translation.querySelector('blockquote').textContent = mode.selectedIndex ? 'مراقبت از باتری دستگاه' : 'How to care for your battery';
+    suggestion.value = mode.selectedIndex ? 'چطور عمر باتری دستگاه را بیشتر کنیم؟' : 'چطور از باتری مراقبت کنیم؟';
+    write(translation,'پیشنهاد آمادهٔ بازبینی است.');
+  }
+  mode.onchange = suggest;
+  suggest();
+  translation.onsubmit = () => write(translation,dest.value+' · '+suggestion.value);
+  const {filename,alt,optimize} = photos.elements;
+  photos.oninput = () => {
+    photos.querySelector('figcaption').textContent = alt.value;
+    photos.querySelector('img').alt = alt.value;
+    write(photos,(filename.value.trim() || 'watch')+' · '+(optimize.checked?'بررسی امکان کاهش حجم و تبدیل به WebP':'حفظ فرمت اصلی'));
+  };
+  photos.oninput();
+  const rights = [[true,false,false,false],[true,true,true,true]];
+  const captions = ['بازبینی','ورود پیش‌نویس','حذف','مدیریت'];
+  const checks = captions.map(text=>row(roles.querySelector('.rights'),text,'checkbox','right',text));
+  function access() {
+    write(roles,'مجوزهای انتخابی · '+(checks.filter(el=>el.checked).map(el=>el.value).join('، ') || 'هیچ‌کدام'));
+  }
+  const person = roles.elements.person;
+  person.onchange = () => {checks.forEach((el,i)=>el.checked=rights[person.selectedIndex][i]);access();};
+  checks.forEach(el=>el.onchange=access);
+  person.onchange();
+  roles.onsubmit = () => {
+    rights[person.selectedIndex] = checks.map(el=>el.checked);
+    write(roles,'دسترسی '+person.value+' ذخیره شد. همکار دیگر را بررسی کن.');
+  };
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries=>entries.forEach(entry=>{
+      if (entry.isIntersecting) {
+        entry.target.classList.add('arrived');
+        observer.unobserve(entry.target);
+      }
+    }), {threshold:.12});
+    scenes.forEach(scene=>observer.observe(scene));
+  }
+})();
