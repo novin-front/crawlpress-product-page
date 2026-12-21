@@ -24,16 +24,32 @@
     parent.append(label);
     return input;
   }
-  let active;
+  const commerce = root.querySelector('#commerce');
+  const commerceTitles = {pricing:'قیمت‌گذاری پیش‌نویس', runs:'همگام‌سازی قیمت و موجودی', reports:'گزارش تغییرات محصول', history:'تاریخچهٔ قیمت محصول'};
+  let active, draft, commercePage;
+  function unmount() {
+    if (!active) return;
+    if (mount.firstElementChild === commerce) root.querySelector('#commerce-home').append(commerce);
+    else active.querySelector('.station').prepend(mount.firstElementChild);
+    active = null;
+  }
   function show(scene) {
-    if (active) active.querySelector('.station').prepend(mount.firstElementChild);
+    unmount();
+    const linked = draft && commerceTitles[scene.id];
     active = scene;
-    dialog.classList.toggle('guided', scene.id === 'one-product');
-    mount.append(forms[scene.id]);
+    dialog.classList.toggle('guided', !!linked || scene.id === 'one-product');
+    mount.append(linked ? commerce : forms[scene.id]);
+    if (linked) openCommerce(scene.id);
+    dialog.classList.toggle('managing',!!linked);
+    for (const option of tool.options) {
+      if (commerceTitles[option.value]) {
+        option.textContent = draft ? commerceTitles[option.value] : document.getElementById(option.value).querySelector('strong').textContent;
+      }
+    }
     tool.value = scene.id;
     const heading = dialog.querySelector('h3');
-    heading.textContent = scene.querySelector('h3').textContent;
-    dialog.querySelector('p').textContent = scene.querySelector('.scene-copy p:last-child').textContent;
+    heading.textContent = linked || scene.querySelector('h3').textContent;
+    dialog.querySelector('p').textContent = linked ? 'این تغییرها فقط روی پیش‌نویس آزمایشی همین صفحه اعمال می‌شوند.' : scene.querySelector('.scene-copy p:last-child').textContent;
     dialog.querySelectorAll('nav button').forEach(btn => btn.setAttribute('aria-pressed', btn.value === scene.id));
     if (!dialog.open) dialog.showModal();
     dialog.scrollTop = 0;
@@ -41,10 +57,7 @@
   }
   tool.onchange = () => show(document.getElementById(tool.value));
   dialog.querySelector('.exit').onclick = () => dialog.close();
-  dialog.onclose = () => {
-    active.querySelector('.station').prepend(mount.firstElementChild);
-    active = null;
-  };
+  dialog.onclose = unmount;
   dialog.querySelector('.next-tool').onclick = () => show(scenes[(scenes.indexOf(active)+1)%scenes.length]);
   const launch = root.querySelector('.launch');
   launch.hidden = false;
@@ -94,6 +107,139 @@
   let step = 0;
   let sourceURL = '';
   let reviewed = '';
+  const controls = commerce.elements;
+  const card = commerce.querySelector('.live-item');
+  const manage = journey.querySelector('#manage-draft');
+  const submitPrice = commerce.querySelector('[data-view=pricing] button');
+  const submitSync = commerce.querySelector('[data-view=runs] button');
+  const revert = commerce.querySelector('.revert');
+  const availability = value => value ? 'موجود' : 'ناموجود';
+  const displayOffer = item => money(item.price)+' · '+availability(item.stock);
+  const ruleLabel = rule => rule.kind === 'none' ? 'بدون سود' :
+    rule.kind === 'percent' ? number(rule.amount)+'٪ سود' : money(rule.amount)+' سود ثابت';
+  const markup = (cost,rule) => rule.kind === 'percent' ? Math.round(cost*rule.amount/100) : rule.amount;
+  const selectedRule = () => ({
+    kind: controls.rule.value,
+    amount: controls.rule.value === 'none' ? 0 : Number(controls.gain.value)
+  });
+  const navigate = id => show(document.getElementById(id));
+  manage.onclick = () => navigate('pricing');
+  commerce.querySelectorAll('[data-page]').forEach(btn => btn.onclick = () => navigate(btn.dataset.page));
+
+  function createDraft() {
+    const price = Number(f.amount.value);
+    draft = {price, cost:price, stock:true, rule:{kind:'none',amount:0}, changes:[], previous:null};
+    commerce.reset();
+    controls.cost.value = controls.offer.value = price;
+    card.querySelector('img').src = preview.querySelector('img').src;
+    card.querySelector('b').textContent = preview.querySelector('b').textContent;
+    card.querySelector('bdi').textContent = sourceURL;
+    manage.hidden = false;
+    logChange('ساخت پیش‌نویس',draft,'موجودی اولیهٔ نمونه');
+  }
+  function logChange(action,before,detail) {
+    draft.changes.unshift({action,before:displayOffer(before),after:displayOffer(draft),detail});
+    card.querySelector('span').textContent = preview.querySelector('span').textContent = displayOffer(draft);
+  }
+  function applyOffer(action,next,detail) {
+    const before = {...draft};
+    if (draft.price !== next.price) draft.previous = draft.price;
+    Object.assign(draft,next);
+    controls.cost.value = controls.offer.value = draft.cost;
+    controls.inStock.checked = draft.stock;
+    logChange(action,before,detail);
+  }
+  function drawReport() {
+    const list = commerce.querySelector('.changes');
+    list.replaceChildren();
+    list.scrollTop = 0;
+    for (const [i,event] of draft.changes.entries()) {
+      const item = document.createElement('li');
+      const heading = document.createElement('b');
+      heading.textContent = number(draft.changes.length-i)+' · '+event.action;
+      const text = event.action === 'ساخت پیش‌نویس' ? event.after :
+        'قبل · '+event.before+'\nبعد · '+event.after;
+      item.append(heading,text+'\n'+event.detail);
+      list.append(item);
+    }
+    const count = draft.changes.filter(e=>e.before !== e.after).length;
+    commerce.querySelector('.summary').textContent = number(count)+' تغییر قیمت یا موجودی · جدیدترین رویداد در بالا';
+    revert.hidden = draft.previous === null;
+    if (!revert.hidden) revert.textContent = 'بازگردانی قیمت به '+money(draft.previous)+' با حفظ موجودی';
+  }
+  function quote() {
+    const cost = Number(controls.offer.value);
+    const price = controls.syncPrice.checked ? cost + markup(cost,draft.rule) : draft.price;
+    const stock = controls.syncStock.checked ? controls.inStock.checked : draft.stock;
+    return {price,stock,cost:controls.syncPrice.checked ? cost : draft.cost};
+  }
+  function renderCommerce() {
+    if (commercePage === 'reports') return drawReport();
+    if (commercePage === 'pricing') {
+      const rule = selectedRule();
+      controls.gain.parentElement.hidden = controls.gain.disabled = rule.kind === 'none';
+      commerce.querySelector('#gain-label').textContent = rule.kind === 'fixed' ? 'سود ثابت (تومان)' : 'درصد سود';
+      const cost = Number(controls.cost.value);
+      const gain = markup(cost,rule);
+      const valid = controls.cost.validity.valid && controls.gain.validity.valid && cost+gain <= 99999999999;
+      submitPrice.disabled = !valid;
+      commerce.querySelector('.receipt').style.setProperty('--share',valid ? 100*gain/(cost+gain)+'%' : '0%');
+      commerce.querySelector('.bill').textContent = valid ?
+        'سود · '+money(gain)+'\nقیمت فروش · '+money(cost+gain) : 'مبلغ پایه و سود را بررسی کن.';
+      return;
+    }
+    controls.offer.disabled = !controls.syncPrice.checked;
+    controls.inStock.disabled = !controls.syncStock.checked;
+    commerce.querySelector('.saved-rule').textContent = 'قاعدهٔ ثبت‌شده · '+ruleLabel(draft.rule)+'؛ قیمت و موجودی منبع را برای این نوبت شبیه‌سازی کن.';
+    const next = quote();
+    const error = controls.offer.disabled && controls.inStock.disabled ? 'حداقل یک گزینه را فعال کن.' :
+      !controls.offer.disabled && !controls.offer.validity.valid ? 'قیمت معتبر وارد کن.' :
+      Math.abs(next.price-draft.price) > draft.price*.3 ? 'اختلاف بیش از ۳۰٪ است. قیمت منبع را بررسی کن یا فقط موجودی را تغییر بده.' : '';
+    submitSync.disabled = !!error;
+    commerce.querySelector('.compare').textContent = error || 'اکنون · '+displayOffer(draft)+'\nپس از تأیید · '+displayOffer(next);
+  }
+  function openCommerce(id) {
+    commercePage = id === 'history' ? 'reports' : id;
+    commerce.querySelectorAll('[data-view]').forEach(view => {
+      view.hidden = view.dataset.view !== commercePage;
+      view.querySelectorAll('input,select,button').forEach(el => el.disabled = view.hidden);
+    });
+    commerce.querySelectorAll('[data-page]').forEach(btn=>btn.setAttribute('aria-pressed',btn.dataset.page === commercePage));
+    write(commerce,'');
+    renderCommerce();
+  }
+  commerce.oninput = () => { write(commerce,'');renderCommerce(); };
+  controls.rule.onchange = () => {
+    controls.gain.value = controls.rule.value === 'fixed' ? 15000 : 10;
+    renderCommerce();
+  };
+  commerce.onsubmit = event => {
+    event.preventDefault();
+    renderCommerce();
+    if (commercePage === 'pricing' && !submitPrice.disabled) {
+      const cost = Number(controls.cost.value);
+      const rule = selectedRule();
+      applyOffer('قیمت‌گذاری',{cost,rule,price:cost+markup(cost,rule)},money(cost)+' · '+ruleLabel(rule));
+      navigate('runs');
+      write(commerce,'قیمت فروش ثبت شد. حالا تغییر منبع را امتحان کن.');
+    } else if (commercePage === 'runs' && !submitSync.disabled) {
+      const next = quote();
+      const unchanged = draft.price === next.price && draft.stock === next.stock;
+      applyOffer(unchanged ? 'بررسی بدون تغییر' : 'همگام‌سازی',next,
+        controls.syncPrice.checked ? 'منبع · '+money(next.cost)+' · '+ruleLabel(draft.rule) : 'فقط موجودی');
+      navigate('reports');
+      write(commerce,unchanged ? 'قیمت و موجودی تغییری نکردند.' : 'پیش‌نویس به‌روز شد.');
+    }
+  };
+  revert.onclick = () => {
+    if (draft.previous === null) return;
+    const before = {...draft};
+    draft.price = draft.previous;
+    draft.previous = null;
+    logChange('بازگردانی قیمت',before,'موجودی و قاعدهٔ سود حفظ شدند.');
+    drawReport();
+    write(commerce,'قیمت قبلی برگشت.');
+  };
   function refreshProduct() {
     const [title,description,seo] = choices.map(([check,proposal,original]) => {
       proposal.required = check.checked;
@@ -102,7 +248,7 @@
     });
     preview.querySelector('small').textContent = ['','پیش‌نمایش زنده','نتیجهٔ انتخاب‌ها','پیش‌نویس آزمایشی ووکامرس ساخته شد'][step];
     preview.querySelector('b').textContent = title;
-    preview.querySelector('span').textContent = f.amount.value ? money(+f.amount.value) : 'قیمت وارد نشده';
+    preview.querySelector('span').textContent = draft ? displayOffer(draft) : f.amount.value ? money(+f.amount.value) : 'قیمت وارد نشده';
     preview.querySelector('.item-text').textContent = description;
     preview.querySelector('.item-seo').textContent = 'عنوان سئو · '+(seo || 'تعیین نشده');
     preview.querySelector('bdi').textContent = sourceURL;
@@ -121,7 +267,7 @@
     advance.textContent = ['پیش‌نمایش محصول','بازنویسی با هوش مصنوعی','تأیید و ساخت پیش‌نویس','شروع محصول جدید'][index];
     refreshProduct();
     dialog.scrollTop = 0;
-    (journey.querySelector('fieldset:not([hidden]) input') || advance).focus({preventScroll:true});
+    (index === 3 ? manage : journey.querySelector('fieldset:not([hidden]) input')).focus({preventScroll:true});
   }
   journey.oninput = ({target}) => {
     target.setCustomValidity('');
@@ -171,8 +317,11 @@
           return proposal.reportValidity();
         }
       }
+      createDraft();
       record('پیش‌نویس · '+preview.querySelector('b').textContent);
     } else {
+      draft = null;
+      manage.hidden = true;
       journey.reset();
       sourceURL = reviewed = '';
       return stage(0);

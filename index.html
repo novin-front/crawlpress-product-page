@@ -651,7 +651,7 @@
         <div class="lab-intro">
           <div><p class="eyebrow">پنل آزمایشی فچینو · ۱.۷.۱</p>
             <h2>این بار خودت <em>مدیر فروشگاهی</em></h2>
-            <p>لینک محصول را بده، مشخصات را اصلاح کن و از بین پیشنهادهای بازنویسی انتخاب کن. پیش‌نویس همان محصول را در پایان ببین. همه‌چیز با دادهٔ نمونه در همین صفحه اجرا می‌شود. با بارگذاری دوباره، تغییرات پاک می‌شوند.</p>
+            <p>لینک محصول را بده، مشخصات را اصلاح کن و از بین پیشنهادهای بازنویسی انتخاب کن. بعد از ساخت پیش‌نویس، سود را تنظیم کن و تغییر قیمت و موجودی همان کالا را در گزارش ببین. همه‌چیز با دادهٔ نمونه در همین صفحه اجرا می‌شود. با بارگذاری دوباره، تغییرات پاک می‌شوند.</p>
             <button type="button" class="button blue launch" hidden>ورود به پنل آزمایشی ←</button>
           </div>
           <a class="capture" href="assets/dashboard.webp" target="_blank" rel="noopener"><img src="assets/dashboard.webp" loading="lazy" alt="پیشخوان فچینو"><span>پیشخوان واقعی · بزرگ‌نمایی ↗</span></a>
@@ -688,11 +688,51 @@
                 <div><small role="status"></small><b></b><span></span><div class="item-text"></div><div class="item-seo"></div><bdi dir="ltr"></bdi></div>
               </div>
               <div class="journey-actions">
+                <button type="button" id="manage-draft" hidden>قیمت‌گذاری و همگام‌سازی ←</button>
                 <button type="submit">پیش‌نمایش محصول</button>
                 <button type="button" class="previous" hidden>مرحلهٔ قبل</button>
               </div>
             </form>
           </div>
+        </div>
+        <div hidden id="commerce-home">
+          <form id="commerce" aria-label="مدیریت پیش‌نویس آزمایشی">
+            <div class="live-item">
+              <img width="74" height="74" alt="">
+              <div><small>پیش‌نویس ووکامرس · شبیه‌سازی محلی</small><b></b><span></span><bdi dir="ltr"></bdi></div>
+            </div>
+            <div class="commerce-tabs">
+              <button type="button" data-page="pricing">سود و قیمت</button>
+              <button type="button" data-page="runs">همگام‌سازی</button>
+              <button type="button" data-page="reports">گزارش تغییرات</button>
+            </div>
+            <div data-view="pricing">
+              <small>قیمت بازبینی‌شده مبنای محاسبه است. سود هر بار روی قیمت منبع حساب می‌شود.</small>
+              <label>قیمت پایهٔ منبع (تومان)<input name="cost" type="number" min="1" max="99999999999" required></label>
+              <label>روش قیمت‌گذاری<select name="rule"><option value="percent">درصد سود</option><option value="fixed">مبلغ ثابت</option><option value="none">بدون سود</option></select></label>
+              <label><span id="gain-label">درصد سود</span><input name="gain" type="number" value="10" min="0" max="10000000" required></label>
+              <div class="receipt"><i aria-hidden="true"></i><div class="bill"></div></div>
+              <button>ثبت قیمت و ادامه به همگام‌سازی</button>
+            </div>
+            <div data-view="runs" hidden>
+              <small class="saved-rule"></small>
+              <label>قیمت تازه در منبع (تومان)<input type="number" name="offer" min="1" max="99999999999" required></label>
+              <label><input type="checkbox" name="inStock" checked>در منبع موجود است</label>
+              <div class="sync-fields">
+                <label><input type="checkbox" name="syncPrice" checked>به‌روزرسانی قیمت</label>
+                <label><input type="checkbox" name="syncStock" checked>به‌روزرسانی موجودی</label>
+              </div>
+              <div class="compare"></div>
+              <button>تأیید و همگام‌سازی نمونه</button>
+            </div>
+            <div data-view="reports" hidden>
+              <div class="summary"></div>
+              <ol class="changes"></ol>
+              <button type="button" class="revert">بازگردانی آخرین قیمت بدون تغییر موجودی</button>
+            </div>
+            <output aria-live="polite"></output>
+            <button type="button" data-page="one-product">دیدن پیش‌نویس به‌روز‌شده</button>
+          </form>
         </div>
         <dialog id="sandbox" aria-labelledby="panel-title">
           <header><img src="assets/logo.svg" width="38" alt=""><b id="panel-title">فچینو · پیشخوان آزمایشی</b><button type="button" class="exit">بازگشت به صفحه ×</button></header>

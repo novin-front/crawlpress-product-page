@@ -153,3 +153,34 @@ body:has(#sandbox[open]) {overflow:hidden}
   .live-item {display:grid;gap:4px}
   .live-item img {width:64px;height:64px}
 }
+#workshop #commerce {grid-template-columns:minmax(0,1fr);padding:16px}
+#commerce [data-view]:not([hidden]) {display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+#commerce .commerce-tabs,#commerce .sync-fields {display:flex;flex-wrap:wrap;gap:8px 14px}
+#workshop #commerce [data-page] {background:#f0efff;color:#493690;flex:1;padding:8px}
+#workshop #commerce [aria-pressed=true],#workshop #manage-draft {background:#5134ce;color:white}
+#workshop #journey:has(#manage-draft:not([hidden])) button[type=submit] {background:#edf1fa;color:#30416c}
+#commerce .changes {max-height:270px;overflow:auto;list-style:none;padding:0 6px;margin:0}
+#commerce .changes li {padding:10px 14px;border-inline-start:3px solid #d6deed;white-space:pre-line;line-height:1.9;font-size:.88rem}
+#commerce .changes li:first-child {background:#e8f8f4;border-color:#14866d;border-radius:8px}
+#commerce .changes b {display:block}
+#commerce .bill {white-space:pre-line}
+#commerce .summary {font-weight:700;color:#205e56}
+#commerce input:disabled {opacity:.55}
+@media(min-width:1000px){
+  #commerce [data-view=pricing]:not([hidden]) {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #commerce [data-view=pricing]>:not(label),#commerce [data-view=pricing]>label:first-of-type {grid-column:1/-1}
+}
+#sandbox.managing .workspace>p {display:none}
+#commerce .live-item {display:flex;gap:10px;padding:10px;line-height:1.55}
+#commerce .live-item img {width:56px;height:56px}
+#commerce .live-item bdi {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#commerce .live-item b {font-size:1rem}
+#workshop #commerce .commerce-tabs {gap:6px}
+@media(max-width:800px){
+  #sandbox.managing .workspace>h3 {font-size:1.1rem;margin:8px 0}
+  #workshop #commerce {padding:10px;gap:10px}
+  #workshop #commerce .commerce-tabs button {font-size:.8rem;padding:4px}
+  #commerce .live-item img {width:40px;height:40px}
+  #commerce .sync-fields {gap:2px 8px}
+  #commerce .changes {max-height:unset}
+}
