@@ -184,3 +184,27 @@ body:has(#sandbox[open]) {overflow:hidden}
   #commerce .sync-fields {gap:2px 8px}
   #commerce .changes {max-height:unset}
 }
+.lab-intro .batch-launch {color:#273b70;background:#f2f6ff}
+#workshop #journey .batch-launch {color:#432caa;background:#efedff}
+#workshop #batch {min-width:0;grid-template-columns:minmax(0,1fr);padding:16px}
+#batch fieldset {border:0;min-width:0;padding:0;margin:0}
+#batch fieldset:not([hidden]) {display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+#batch legend {padding:0 0 12px;font-weight:800;font-size:1.04rem}
+#batch .milestones {display:flex;justify-content:space-between;margin:0;padding:12px;list-style:none;background:#f1eeff;border-radius:14px}
+#batch .origin {overflow-wrap:anywhere;color:var(--muted);font-size:.87rem}
+#batch .review-list label,#batch .price-list div {padding:10px 6px;border-bottom:1px solid var(--line);line-height:1.75}
+#batch .pair,#batch .offers {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#batch .offers article {display:grid;min-width:0;align-content:start;gap:8px;padding:14px;border:1px solid #dfe5f4;border-radius:16px;background:#fbfcff}
+#batch .offers article>div,#batch .plan {padding:10px;background:#ebf3ff;border-radius:10px}
+#batch .offers article div,#batch .plan {white-space:pre-line;font-size:.86rem;line-height:1.9}
+#batch summary {cursor:pointer;color:var(--primary-dark)}
+#workshop #batch :is(.back-batch,.pause-batch):enabled {background:#eeedff;color:#402f96}
+#workshop #batch button[type=submit]:enabled {background:#5339cd}
+@media(max-width:800px){
+  #batch .pair,#batch .offers {grid-template-columns:minmax(0,1fr)}
+  #workshop #batch {padding:10px;font-size:.87rem}
+  #batch .milestones {padding:8px 0}
+  #batch .milestones li {font-size:.69rem}
+}
+#batch .milestones {counter-reset:item}
+#batch output {line-height:1.75}

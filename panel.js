@@ -1,7 +1,7 @@
 (() => {
   const root = document.querySelector('#workshop');
   const dialog = root.querySelector('dialog');
-  const scenes = [...root.querySelectorAll('#one-product, .scene')];
+  const scenes = [...root.querySelectorAll('#one-product, #category, .scene')];
   const tool = dialog.querySelector('select');
   const mount = dialog.querySelector('#mount');
   const forms = {};
@@ -37,7 +37,7 @@
     unmount();
     const linked = draft && commerceTitles[scene.id];
     active = scene;
-    dialog.classList.toggle('guided', !!linked || scene.id === 'one-product');
+    dialog.classList.toggle('guided', !!linked || ['one-product','category'].includes(scene.id));
     mount.append(linked ? commerce : forms[scene.id]);
     if (linked) openCommerce(scene.id);
     dialog.classList.toggle('managing',!!linked);
@@ -330,7 +330,256 @@
   };
   stage(0);
 
+  // The category walkthrough has its own queue and clock, independent of the single draft.
+  function setupBatch(form) {
+    const fields = form.elements;
+    const steps = [...form.querySelectorAll('fieldset')];
+    const next = form.querySelector('[type=submit]');
+    const back = form.querySelector('.back-batch');
+    const run = form.querySelector('.run-batch');
+    const pausePlan = form.querySelector('.pause-batch');
+    const progress = form.querySelector('progress');
+    const catalogs = [
+      ['کلاسیک W20','اسپرت W32','دیجیتال D14','چرمی L40','هوشمند S10'],
+      ['آریا A12','رها R20','نووا N15','موج M60','صبا S11'],
+      ['نوین N12','آوا A30','راد R11','آریا A20','پویا P10']
+    ];
+    let phase = 0, items = [], selected = [], plan, busy = false;
+    const dateText = date => date.toLocaleString('fa-IR-u-ca-gregory',{weekday:'long',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
+    function following(from) {
+      const due = new Date(from);
+      const [hour,minute] = fields.time.value.split(':').map(Number);
+      due.setHours(hour,minute,0,0);
+      if (fields.cycle.selectedIndex === 2) {
+        due.setDate(+fields.monthday.value);
+        if (due <= from) due.setMonth(due.getMonth()+1);
+      } else {
+        const weekly = fields.cycle.selectedIndex === 1;
+        if (weekly) due.setDate(due.getDate()+(fields.weekday.selectedIndex-due.getDay()+7)%7);
+        if (due <= from) due.setDate(due.getDate()+(weekly ? 7 : 1));
+      }
+      return due;
+    }
+    const rule = () => ({kind:fields.kind.value,amount:fields.kind.value === 'none' ? 0 : +fields.margin.value});
+    function sourceList() {
+      const catalog = fields.catalog.selectedIndex;
+      items = catalogs[catalog].map((model,index) => ({
+        title:fields.catalog.value+' '+model,
+        cost:[920000,740000,1250000,680000,1090000][index]*[1,2,12][catalog],
+        initialStock:index !== 3, stock:index !== 3
+      }));
+      form.querySelector('.origin').textContent = fields.categoryURL.value;
+      const list = form.querySelector('.review-list');
+      list.replaceChildren();
+      items.forEach((product,index)=>{
+        product.check = row(list,product.title+' · '+money(product.cost)+' · '+availability(product.stock),'checkbox','chosen',index);
+        product.check.checked = true;
+      });
+    }
+    function update() {
+      next.disabled = false;
+      if (phase === 1) {
+        selected = items.filter(item=>item.check.checked);
+        fields.allItems.checked = selected.length === items.length;
+        fields.allItems.indeterminate = !!selected.length && !fields.allItems.checked;
+        next.disabled = !selected.length;
+        write(form,number(selected.length)+' از '+number(items.length)+' محصول انتخاب شد.');
+      } else if (phase === 2) {
+        const current = rule();
+        fields.margin.parentElement.hidden = fields.margin.disabled = current.kind === 'none';
+        fields.margin.previousElementSibling.textContent = current.kind === 'fixed' ? 'سود ثابت (تومان)' : 'درصد سود';
+        const list = form.querySelector('.price-list');
+        list.replaceChildren();
+        if (!fields.margin.disabled && !fields.margin.validity.valid) {
+          next.disabled = true;
+          return write(form,'مقدار سود را بررسی کن.');
+        }
+        let total = 0;
+        for (const product of selected) {
+          const gain = markup(product.cost,current);
+          total += gain;
+          const line = document.createElement('div');
+          line.textContent = product.title+' · پایه '+number(product.cost)+' ← فروش '+money(product.cost+gain);
+          list.append(line);
+        }
+        write(form,'مجموع سود برای یک عدد از هر کالا · '+money(total));
+      } else if (phase === 3) {
+        fields.weekday.parentElement.hidden = fields.weekday.disabled = fields.cycle.selectedIndex !== 1;
+        fields.monthday.parentElement.hidden = fields.monthday.disabled = fields.cycle.selectedIndex !== 2;
+        next.disabled = !fields.priceSync.checked && !fields.stockSync.checked;
+        write(form,next.disabled ? 'قیمت یا موجودی را انتخاب کن.' :
+          number(selected.length)+' محصول · '+ruleLabel(rule())+' · '+fields.cycle.value+' '+fields.time.value);
+      }
+    }
+    function page(index) {
+      phase = index;
+      steps.forEach((el,i)=>el.disabled = el.hidden = i !== index);
+      form.querySelectorAll('.milestones li').forEach((el,i)=>{
+        el.classList.toggle('done',i<index);
+        el.setAttribute('aria-current',i===index?'step':'false');
+      });
+      const result = form.querySelector('output');
+      if (index === 4) form.querySelector('.offers').before(result);
+      else form.querySelector('.journey-actions').before(result);
+      next.textContent = ['افزودن به صف بازبینی','تأیید و قیمت‌گذاری','ثبت قیمت‌ها و تنظیم برنامه','ذخیرهٔ برنامه و دیدن گزارش','شروع دستهٔ جدید'][index];
+      back.hidden = !index;
+      back.textContent = index===4 ? 'ویرایش برنامه' : 'مرحلهٔ قبل';
+      next.disabled = false;
+      write(form,'');
+      update();
+      dialog.scrollTop = 0;
+    }
+    function status() {
+      form.querySelector('.plan').textContent = fields.cycle.value+' · '+ruleLabel(plan.rule)+' · '+
+        [plan.price && 'قیمت',plan.stock && 'موجودی'].filter(Boolean).join(' و ')+
+        (plan.paused ? ' · متوقف' : ' · '+(busy?'در حال اجرا ':'نوبت بعد ')+dateText(plan.due));
+      run.disabled = busy || plan.paused;
+      pausePlan.disabled = next.disabled = back.disabled = busy;
+      pausePlan.textContent = plan.paused ? 'ادامهٔ برنامه' : 'توقف برنامه';
+    }
+    function report(product,message) {
+      product.result.textContent = message;
+      product.events.unshift(message);
+      product.events.length = Math.min(10,product.events.length);
+      product.log.textContent = product.events.join('\n');
+    }
+    function schedule() {
+      const first = !plan;
+      const clock = plan?.clock || new Date();
+      plan = {clock,due:following(clock),rule:rule(),price:fields.priceSync.checked,stock:fields.stockSync.checked,paused:false};
+      const offers = form.querySelector('.offers');
+      offers.replaceChildren();
+      for (const [i,p] of selected.entries()) {
+        const box = document.createElement('article');
+        const name = document.createElement('b');
+        name.textContent = p.title;
+        box.append(name);
+        const price = row(box,'قیمت منبع (تومان)','number','sourcePrice',p.input?.value ?? Math.round(p.cost*[1.05,.94,1,1.08,.97][i]));
+        price.min = 1;
+        price.max = 99999999999;
+        price.disabled = !plan.price;
+        const stock = row(box,'موجود در منبع','checkbox','sourceStock','yes');
+        stock.checked = p.toggle?.checked ?? !p.stock;
+        stock.disabled = !plan.stock;
+        p.input = price;
+        p.toggle = stock;
+        p.result = document.createElement('div');
+        const details = document.createElement('details');
+        const summary = document.createElement('summary');
+        summary.textContent = 'تاریخچهٔ این محصول';
+        p.log = document.createElement('div');
+        details.append(summary,p.log);
+        box.append(p.result,details);
+        offers.append(box);
+        if (first) {
+          p.price = p.cost+markup(p.cost,plan.rule);
+          p.events = [];
+          report(p,'قیمت‌گذاری · '+displayOffer(p));
+        } else {
+          p.result.textContent = p.events[0];
+          p.log.textContent = p.events.join('\n');
+        }
+      }
+      progress.max = selected.length;
+      progress.value = 0;
+      status();
+      write(form,'برنامه برای '+number(selected.length)+' محصول ذخیره شد.');
+    }
+    pausePlan.onclick = () => {plan.paused = !plan.paused;status();write(form,plan.paused?'برنامه متوقف شد.':'برنامه دوباره فعال شد.');};
+    run.onclick = () => {
+      if (busy || plan.paused) return;
+      busy = true;
+      status();
+      progress.value = 0;
+      let changed = 0, blocked = 0;
+      const stamp = dateText(plan.due);
+      selected.forEach(p=>{
+        p.input.disabled = p.toggle.disabled = true;
+        p.result.textContent = 'در صف بررسی…';
+      });
+      write(form,'شروع بررسی '+number(selected.length)+' کالا');
+      let cursor = 0;
+      function tick() {
+        const p = selected[cursor++];
+        const cost = Number(p.input.value);
+        const proposed = plan.price ? cost+markup(cost,plan.rule) : p.price;
+        const before = displayOffer(p);
+        let outcome;
+        if (plan.price && (!Number.isSafeInteger(cost) || cost<=0 || cost>99999999999 || Math.abs(proposed-p.price)>p.price*.3)) {
+          blocked++;
+          outcome = 'توقف تغییر · قیمت نامعتبر یا اختلاف بیش از ۳۰٪ · '+before;
+        } else {
+          p.price = proposed;
+          if (plan.stock) p.stock = p.toggle.checked;
+          const after = displayOffer(p);
+          if (after !== before) changed++;
+          outcome = after===before ? 'بدون تغییر · '+after : 'قبل · '+before+'\nبعد · '+after;
+        }
+        report(p,stamp+'\n'+outcome);
+        progress.value = cursor;
+        write(form,number(cursor)+' از '+number(selected.length)+' بررسی شد · '+number(changed)+' تغییر · '+number(blocked)+' نیازمند بررسی');
+        if (cursor < selected.length) return setTimeout(tick,550);
+        plan.clock = plan.due;
+        plan.due = following(plan.clock);
+        selected.forEach(item=>{item.input.disabled=!plan.price;item.toggle.disabled=!plan.stock;});
+        busy = false;
+        status();
+      }
+      setTimeout(tick,550);
+    };
+    fields.allItems.oninput = () => {items.forEach(p=>p.check.checked=fields.allItems.checked);};
+    fields.kind.onchange = () => {
+      fields.margin.max = fields.kind.value === 'fixed' ? 100000000 : 1000;
+      fields.margin.value = fields.kind.value === 'fixed' ? 15000 : 10;
+      update();
+    };
+    form.oninput = ({target})=>{target.setCustomValidity('');if (phase<4) update();};
+    back.onclick = () => {
+      if (busy) return;
+      if (phase===3 && plan && !confirm('با تغییر گروه، گزارش‌های این تمرین پاک می‌شوند. ادامه می‌دهی؟')) return;
+      if (phase===3) {
+        plan = null;
+        for (const p of items) {
+          p.input = p.toggle = null;
+          p.stock = p.initialStock;
+        }
+      }
+      page(phase-1);
+    };
+    form.onsubmit = event => {
+      event.preventDefault();
+      if (busy || next.disabled) return;
+      if (!phase) {
+        const url = new URL(fields.categoryURL.value);
+        if (!['http:','https:'].includes(url.protocol) || url.username || url.password) {
+          fields.categoryURL.setCustomValidity('لینک عمومی با http یا https وارد کن.');
+          return fields.categoryURL.reportValidity();
+        }
+        sourceList();
+      }
+      if (phase===4) {
+        if (!confirm('دستهٔ جدید جایگزین این گروه می‌شود و گزارش‌های فعلی پاک می‌شوند. ادامه می‌دهی؟')) return;
+        form.reset();
+        fields.margin.max = 1000;
+        form.querySelector('.offers').replaceChildren();
+        plan = null;
+        items = selected = [];
+        return page(0);
+      }
+      page(phase+1);
+      if (phase===4) schedule();
+    };
+    root.querySelectorAll('.batch-launch').forEach(button=>{
+      button.hidden = false;
+      button.onclick = event => {
+        event.preventDefault();
+        navigate('category');
+      };
+    });
+  }
+  setupBatch(forms.category);
   function openDashboard() {
+    if (location.hash === '#category') navigate('category');
     if (location.hash === '#sandbox' && !dialog.open) show(scenes[0]);
   }
   window.addEventListener('hashchange', openDashboard);
