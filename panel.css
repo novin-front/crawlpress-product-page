@@ -208,3 +208,28 @@ body:has(#sandbox[open]) {overflow:hidden}
 }
 #batch .milestones {counter-reset:item}
 #batch output {line-height:1.75}
+#batch .comparisons {scroll-margin-top:84px;display:grid;gap:14px}
+#batch .comparisons article {min-width:0;padding:14px;border:1px solid #d6deef;border-radius:16px;background:#fbfcff}
+#batch .comparisons article:has(.approved:checked) {border-color:#59bca8;background:#f4fffb}
+#batch .comparisons h4 {margin:0 0 12px;font-size:1.04rem}
+#batch .comparisons .original {padding:12px;background:#eef2fa;border-radius:12px}
+#batch .original p,#batch .draft-list details {line-height:1.9;margin:6px 0}
+#batch .comparisons textarea {line-height:1.9;font-weight:450}
+#batch .comparisons textarea:disabled {opacity:.55}
+#batch .comparisons label:has(.approved) {border-top:1px dashed #cfd7e5}
+#workshop #batch .rewrite-group:enabled {background:linear-gradient(115deg,#315cc3,#7438c9)}
+#batch .approve-group {width:100%;margin-top:12px}
+#batch .draft-count {color:#116356}
+#batch .draft-list,#batch .offers details {overflow-wrap:anywhere;white-space:pre-line}
+#batch .draft-list details {border-bottom:1px solid var(--line);padding-bottom:6px}
+#batch .device {display:inline-block;position:relative;flex:0 0 42px;height:40px;background:linear-gradient(145deg,#e1f3ff,#e9e2ff);border-radius:11px}
+.device::before,.device::after {content:'';position:absolute}
+.device::before {inset:5px 12px;border:2px solid #243b67;border-radius:5px;background:linear-gradient(145deg,#60e7e2,#6457df 60%,#edbbff)}
+.device-0::after {inset:8px 18px auto;height:3px;background:#243b67;border-radius:4px}
+.device-1::before {inset:9px 5px 11px;border-radius:3px}
+.device-1::after {inset:auto 3px 8px;height:4px;background:#849bb8;border-radius:0 0 6px 6px}
+.device-2::before {inset:5px 9px;background:linear-gradient(135deg,#ffc08f,#c65caa,#794fee)}
+.device-3::before {inset:6px 8px 12px;border-radius:15px 15px 0 0;border-width:4px;border-bottom:0;background:transparent}
+.device-3::after {inset:19px auto auto 7px;width:9px;height:14px;background:#45527b;box-shadow:19px 0 #45527b;border-radius:5px}
+.device-4::before {inset:5px 13px;background:#263451;border:4px solid white;border-block:none;transform:skew(-6deg);box-shadow:0 4px 5px #7889bc}
+@media(prefers-reduced-motion:no-preference){#batch .comparisons article {animation:panel-in .32s both}}

@@ -344,6 +344,82 @@
       ['آریا A12','رها R20','نووا N15','موج M60','صبا S11'],
       ['نوین N12','آوا A30','راد R11','آریا A20','پویا P10']
     ];
+    const digital = [
+      ['آیفون ۱۶ پرو','گوشی اپل / ۲۵۶ گیگابایت / تیتانیوم طبیعی','آیفون ۱۶ پرو اپل با رنگ تیتانیوم طبیعی عرضه می‌شود. این نسخه ۲۵۶ گیگابایت فضای ذخیره‌سازی دارد.',89500000],
+      ['مک‌بوک ایر M4','لپ‌تاپ اپل / ۱۳ اینچ / ۱۶ گیگابایت رم','این مدل مک‌بوک ایر اپل به تراشهٔ M4 و ۱۶ گیگابایت رم مجهز است و نمایشگر ۱۳ اینچی دارد.',98700000],
+      ['آیپد ایر M2','تبلت اپل / ۱۱ اینچ / وای‌فای / ۱۲۸ گیگابایت','آیپد ایر M2 با نمایشگر ۱۱ اینچی و حافظهٔ ۱۲۸ گیگابایتی، نسخهٔ وای‌فای این تبلت اپل است.',46300000],
+      ['هدفون سونی WH-1000XM5','رنگ مشکی / بی‌سیم / حذف نویز','هدفون بی‌سیم سونی مدل WH-1000XM5 از قابلیت حذف نویز پشتیبانی می‌کند. رنگ این مدل مشکی است.',21800000],
+      ['پلی‌استیشن ۵ اسلیم','کنسول سونی / دیسک‌خور / یک ترابایت','این نسخه از پلی‌استیشن ۵ اسلیم سونی دیسک‌خوان دارد و یک ترابایت فضای ذخیره‌سازی در اختیارت می‌گذارد.',42900000]
+    ];
+    const rewrite = form.querySelector('.rewrite-group');
+    const review = form.querySelector('.copy-review');
+    const comparisons = form.querySelector('.comparisons');
+    const drafts = form.querySelector('.draft-list');
+    const approveAll = form.querySelector('.approve-group');
+    let comparing = false;
+    function makeComparison(item) {
+      const card = form.querySelector('#compare-product').content.firstElementChild.cloneNode(true);
+      const edit = card.querySelector('textarea');
+      const original = card.querySelector('.keep-original');
+      const approved = card.querySelector('.approved');
+      card.setAttribute('aria-label',item.title);
+      card.querySelector('h4').textContent = item.title;
+      card.querySelector('p').textContent = item.source;
+      edit.value = item.proposal;
+      function invalidate() {
+        approved.checked = false;
+        edit.disabled = original.checked;
+        approved.disabled = !original.checked && !edit.value.trim();
+      }
+      edit.oninput = original.oninput = invalidate;
+      return {card,approved,text:()=>original.checked ? item.source : edit.value.trim()};
+    }
+    function syncComparisons() {
+      rewrite.disabled = !selected.length;
+      rewrite.textContent = comparing ? 'رفتن به مقایسهٔ متن‌ها ↓' : '✦ بازنویسی انتخاب‌ها با هوش مصنوعی';
+      review.hidden = !comparing || !selected.length;
+      if (!comparing) {
+        next.textContent = 'تأیید و ساخت پیش‌نویس با متن مبدأ';
+        return;
+      }
+      for (const product of items) {
+        if (!product.check.checked && product.review) {
+          product.review.approved.checked = false;
+          product.review.card.remove();
+        }
+      }
+      selected.forEach((product,i)=>{
+        product.review ??= makeComparison(product);
+        const card = product.review.card;
+        if (comparisons.children[i] !== card) comparisons.insertBefore(card,comparisons.children[i] || null);
+      });
+      const approved = selected.filter(p=>p.review.approved.checked).length;
+      approveAll.disabled = selected.some(p=>p.review.approved.disabled) || approved === selected.length;
+      next.disabled = !selected.length || approved !== selected.length;
+      next.textContent = 'ساخت گروهی '+number(selected.length)+' پیش‌نویس';
+      write(form,number(approved)+' از '+number(selected.length)+' متن تأیید شد. کالایی را که نمی‌خواهی از صف انتخاب خارج کن.');
+    }
+    rewrite.onclick = () => {
+      comparing = true;
+      update();
+      comparisons.scrollIntoView({block:'start'});
+    };
+    approveAll.onclick = () => {
+      selected.forEach(p=>p.review.approved.checked=true);
+      update();
+    };
+    function createBatchDrafts() {
+      drafts.replaceChildren();
+      for (const p of selected) {
+        p.copy = comparing ? p.review.text() : p.source;
+        const entry = document.createElement('details');
+        const title = document.createElement('summary');
+        title.textContent = p.title;
+        entry.append(title,p.copy);
+        drafts.append(entry);
+      }
+      form.querySelector('.draft-count').textContent = number(selected.length)+' پیش‌نویس آزمایشی ساخته شد · برای دیدن متن، نام محصول را باز کن.';
+    }
     let phase = 0, items = [], selected = [], plan, busy = false;
     const dateText = date => date.toLocaleString('fa-IR-u-ca-gregory',{weekday:'long',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
     function following(from) {
@@ -363,10 +439,22 @@
     const rule = () => ({kind:fields.kind.value,amount:fields.kind.value === 'none' ? 0 : +fields.margin.value});
     function sourceList() {
       const catalog = fields.catalog.selectedIndex;
-      items = catalogs[catalog].map((model,index) => ({
-        title:fields.catalog.value+' '+model,
-        cost:[920000,740000,1250000,680000,1090000][index]*[1,2,12][catalog],
-        initialStock:index !== 3, stock:index !== 3
+      comparing = false;
+      comparisons.replaceChildren();
+      drafts.replaceChildren();
+      const specs = [
+        ['بند چرمی','بند سیلیکونی','نمایشگر دیجیتال','بند قهوه‌ای','صفحهٔ گرد'],
+        ['اتصال بی‌سیم','رنگ سفید','میکروفون داخلی','رنگ مشکی','اتصال سیمی'],
+        ['حافظهٔ ۱۲۸ گیگابایت','رنگ آبی','حافظهٔ ۲۵۶ گیگابایت','رنگ سفید','رنگ مشکی']
+      ];
+      const rows = catalog === 0 ? digital : catalogs[catalog-1].map((model,index)=>{
+        const title = fields.catalog.value+' '+model;
+        const fact = specs[catalog-1][index];
+        return [title,model+' / '+fact,title+' با '+fact+' عرضه می‌شود.',
+          [920000,740000,1250000,680000,1090000][index]*[1,2,12][catalog-1]];
+      });
+      items = rows.map(([title,source,proposal,cost],index)=>({
+        title,source,proposal,cost,initialStock:index !== 3,stock:index !== 3
       }));
       form.querySelector('.origin').textContent = fields.categoryURL.value;
       const list = form.querySelector('.review-list');
@@ -374,6 +462,12 @@
       items.forEach((product,index)=>{
         product.check = row(list,product.title+' · '+money(product.cost)+' · '+availability(product.stock),'checkbox','chosen',index);
         product.check.checked = true;
+        if (!catalog) {
+          const icon = document.createElement('span');
+          icon.className = 'device device-'+index;
+          icon.setAttribute('aria-hidden','true');
+          product.check.after(icon);
+        }
       });
     }
     function update() {
@@ -384,6 +478,7 @@
         fields.allItems.indeterminate = !!selected.length && !fields.allItems.checked;
         next.disabled = !selected.length;
         write(form,number(selected.length)+' از '+number(items.length)+' محصول انتخاب شد.');
+        syncComparisons();
       } else if (phase === 2) {
         const current = rule();
         fields.margin.parentElement.hidden = fields.margin.disabled = current.kind === 'none';
@@ -454,6 +549,11 @@
         const name = document.createElement('b');
         name.textContent = p.title;
         box.append(name);
+        const draftText = document.createElement('details');
+        const draftLabel = document.createElement('summary');
+        draftLabel.textContent = 'متن پیش‌نویس';
+        draftText.append(draftLabel,p.copy);
+        box.append(draftText);
         const price = row(box,'قیمت منبع (تومان)','number','sourcePrice',p.input?.value ?? Math.round(p.cost*[1.05,.94,1,1.08,.97][i]));
         price.min = 1;
         price.max = 99999999999;
@@ -566,6 +666,7 @@
         items = selected = [];
         return page(0);
       }
+      if (phase===1) createBatchDrafts();
       page(phase+1);
       if (phase===4) schedule();
     };

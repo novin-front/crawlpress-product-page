@@ -653,7 +653,7 @@
             <h2>این بار خودت <em>مدیر فروشگاهی</em></h2>
             <p>لینک محصول را بده، مشخصات را اصلاح کن و از بین پیشنهادهای بازنویسی انتخاب کن. بعد از ساخت پیش‌نویس، سود را تنظیم کن و تغییر قیمت و موجودی همان کالا را در گزارش ببین. همه‌چیز با دادهٔ نمونه در همین صفحه اجرا می‌شود. با بارگذاری دوباره، تغییرات پاک می‌شوند.</p>
             <button type="button" class="button blue launch" hidden>ورود به پنل آزمایشی ←</button>
-            <button type="button" class="button batch-launch" hidden>تمرین ورود دسته‌بندی ←</button>
+            <button type="button" class="button batch-launch" hidden>ورود و بازنویسی گروهی ←</button>
           </div>
           <a class="capture" href="assets/dashboard.webp" target="_blank" rel="noopener"><img src="assets/dashboard.webp" loading="lazy" alt="پیشخوان فچینو"><span>پیشخوان واقعی · بزرگ‌نمایی ↗</span></a>
         </div>
@@ -700,7 +700,7 @@
         <div id="category" hidden>
           <div class="scene-copy">
             <strong>ورود دسته‌بندی</strong>
-            <h3>از لینک دسته تا گزارش هر کالا</h3>
+            <h3>از بازنویسی گروهی تا گزارش هر کالا</h3>
             <p>با محصولات نمونه تمرین کن. لینک خوانده نمی‌شود و ساعت آزمایشی فقط در این صفحه کار می‌کند.</p>
           </div>
           <div class="station">
@@ -708,18 +708,38 @@
               <ol class="milestones"><li>دسته</li><li>بازبینی</li><li>قیمت</li><li>برنامه</li><li>گزارش</li></ol>
               <fieldset>
                 <legend>ورود محصولات یک دسته</legend>
-                <label>نشانی دسته‌بندی<input name="categoryURL" type="url" required dir="ltr" maxlength="500" value="https://shop.example/category/watches"></label>
-                <label>کاتالوگ تمرینی<select name="catalog"><option>ساعت</option><option>هدفون</option><option>گوشی</option></select></label>
-                <small>برای هر نشانی، پنج کالای نمونه از کاتالوگ انتخابی به صف می‌روند.</small>
+                <label>نشانی دسته‌بندی<input name="categoryURL" type="url" required dir="ltr" maxlength="500" value="https://shop.example/category/digital"></label>
+                <label>کاتالوگ تمرینی<select name="catalog"><option>کالای دیجیتال</option><option>ساعت</option><option>هدفون</option><option>گوشی</option></select></label>
+                <small>پنج کالا را بازبینی کن، متن انتخاب‌ها را بازنویسی کن و گروهی پیش‌نویس بساز. قیمت‌ها و مشخصات برای تمرین‌اند.</small>
               </fieldset>
               <fieldset hidden disabled>
                 <legend>صف بازبینی</legend>
                 <bdi class="origin" dir="ltr"></bdi>
                 <label><input type="checkbox" name="allItems">انتخاب همه</label>
                 <div class="review-list"></div>
+                <button type="button" class="rewrite-group">✦ بازنویسی انتخاب‌ها با هوش مصنوعی</button>
+                <small>پیشنهادهای این دمو از پیش نوشته شده‌اند. می‌توانی متن را ویرایش کنی یا نسخهٔ مبدأ را نگه داری.</small>
+                <div class="copy-review" hidden>
+                  <div class="comparisons"></div>
+                  <button type="button" class="approve-group">تأیید همهٔ متن‌های انتخابی</button>
+                </div>
+                <template id="compare-product">
+                  <article>
+                    <h4></h4>
+                    <div class="pair">
+                      <div class="original"><strong>قبل · متن مبدأ</strong><p></p></div>
+                      <label>بعد · پیشنهاد قابل ویرایش<textarea maxlength="500" rows="4"></textarea></label>
+                    </div>
+                    <label><input type="checkbox" class="keep-original">استفاده از متن مبدأ</label>
+                    <label><input type="checkbox" class="approved">متن این محصول را تأیید می‌کنم</label>
+                  </article>
+                </template>
+
               </fieldset>
               <fieldset hidden disabled>
-                <legend>قیمت‌گذاری برای کالاهای انتخابی</legend>
+                <legend>پیش‌نویس‌ها و قیمت‌گذاری</legend>
+                <strong class="draft-count" role="status"></strong>
+                <div class="draft-list"></div>
                 <div class="pair">
                   <label>روش محاسبه<select name="kind"><option value="percent">درصد سود</option><option value="fixed">مبلغ ثابت</option><option value="none">بدون سود</option></select></label>
                   <label><span>درصد سود</span><input name="margin" type="number" min="0" max="1000" required value="10"></label>
